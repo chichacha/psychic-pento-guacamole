@@ -19,6 +19,24 @@ The Quarto project includes this experiment as a resource and links to it from t
 
 Requires WebGL and a connection to jsDelivr for Three.js (pinned at 0.170.0). Google Fonts is optional; Japanese system fonts are the fallback.
 
+## Illustration utilities · 家族の制作ツール
+
+These are separate, standalone creation tools intended for the Gomasu family workflow. They are not linked from the public character or solution gallery.
+
+| Tool | What you can make |
+| --- | --- |
+| [gomasu_utility_2d.html](gomasu_utility_2d.html) · PentoFigure | Flat arrangements on a configurable grid with rendered 3D pieces, rotation, flips, duplication, optional gravity, board/face/letter toggles, adjustable aspect ratio and PNG export. Save and open editable PentoFigure JSON. |
+| [gomasu_utility_3d.html](gomasu_utility_3d.html) · PentoStack | Spatial stacks of pentomino pieces, drop-to-place, turn/tip/roll, orbit and zoom, camera presets, PNG export, and editable PentoStack JSON. |
+
+Both load the existing `data/models/kit.glb` automatically, use their original stand-in pieces if the asset cannot load, and support manually loading an alternative kit. Both remember their last composition in local browser storage; save JSON to share editable compositions with another family member. Nothing is uploaded by the illustration tools.
+
+To use the tools with the local HTTP server above:
+
+- [PentoFigure (2D)](http://localhost:8000/experimental/character-3d/gomasu_utility_2d.html)
+- [PentoStack (3D)](http://localhost:8000/experimental/character-3d/gomasu_utility_3d.html)
+
+PentoFigure's optional Choose folder feature is available only in browsers supporting the File System Access API; otherwise use the standard downloads. If the Quarto site is published publicly, these files may be reachable by their direct URLs too — unlisted does not mean private or password protected.
+
 ## Shared data
 
 | Asset | Use |
@@ -29,6 +47,6 @@ Requires WebGL and a connection to jsDelivr for Three.js (pinned at 0.170.0). Go
 | `data/models/kit.glb` | Reusable `cube_<ID>`, `face_<ID>` and `letter_<ID>` groups |
 | `data/models/solutions.json` | Width, height, solution ID, level and cell placements |
 
-No duplicate model files, no hard-coded board solution and no procedural substitute for a missing model. The puzzle gallery maps pieces by ID rather than depending on their JSON array order; faces and letters use the first and last cells, as defined by the export. Animation between layouts is a visual transition, not a solving algorithm.
+The character and solution galleries have no duplicate model files, no hard-coded board solution and no procedural substitute for a missing model. The puzzle gallery maps pieces by ID rather than depending on their JSON array order; faces and letters use the first and last cells, as defined by the export. Animation between layouts is a visual transition, not a solving algorithm.
 
 The gallery preserves the GLB materials. Blender procedural textures are not automatically available in the browser. The neutral stage lighting and tray are web-only presentation.

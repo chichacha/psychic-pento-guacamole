@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PentoFigure | 2D illustration｜五マスの人たち。</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template:auto 1fr auto / 170px 1fr;background:#eceaf1;color:#2d2a3a;font:14px/1.5 system-ui,sans-serif;user-select:none}
+header{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;background:#fff}
+header span{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.utility-nav{gap:10px;color:#4b4466} .utility-nav a{color:inherit;font-weight:700;text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit;background:#fff;border:1px solid #b9b4c6;border-radius:8px;padding:3px 8px}
+button{cursor:pointer}button:disabled{opacity:.4}
+button.main{background:#4b4466;color:#fff;border-color:#4b4466;font-weight:700}
+input[type=number]{width:60px}input[type=text]{width:120px}
+#pool{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding:8px;background:#f8f7fa}
+#pool img{width:100%;aspect-ratio:1;background:#fff;border-radius:10px;cursor:grab;touch-action:none}
+#stage{position:relative;overflow:hidden;min-width:0;min-height:0}
+#stage canvas{position:absolute;inset:0;touch-action:none}
+footer{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:4px 10px;background:#fff;overflow-x:auto}
+#msg{font-weight:700;white-space:nowrap}
+#list button{padding:2px}#list img{display:block;height:52px}
+@media (max-width:700px){
+  body{grid-template:auto 1fr 96px auto / 1fr}header,footer{grid-column:1}
+  header{max-height:32vh;overflow:auto}
+  #stage{grid-row:2}#pool{grid-row:3;display:flex;overflow-x:auto}#pool img{width:80px;flex:none;touch-action:pan-x}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <span class="utility-nav"><strong>PentoFigure · 2D</strong><a href="gomasu_utility_3d.html">PentoStack →</a></span>
+  <span><label>Columns <input type="number" id="cols" min="1" max="40" value="10"></label><label>Rows <input type="number" id="rows" min="1" max="40" value="6"></label></span>
+  <span><button id="bRot" title="R or right-click">Rotate</button><button id="bFlip" title="F">Flip</button><button id="bDup" title="Ctrl+D">Duplicate</button><button id="bDel" title="Delete">Delete</button><button id="bUndo" title="Ctrl+Z">Undo</button><button id="bRedo" title="Ctrl+Y">Redo</button><button id="bNew">Clear</button></span>
+  <span><label><input type="checkbox" id="gravity"> Gravity</label><label><input type="checkbox" id="faces" checked> Faces</label><label><input type="checkbox" id="letters" checked> Letters</label><label><input type="checkbox" id="grid" checked> Board</label><label><input type="checkbox" id="tilt"> 3D view</label></span>
+  <span><label>Background <select id="bg"><option value="white">White</option><option value="paper" selected>Paper</option><option value="night">Night</option><option value="dark">Dark gray</option><option value="none">Transparent</option></select></label>
+    <label>Shape <select id="shape"><option value="fit">Fit</option><option value="1">Square</option><option value="0.5625">Portrait 9:16</option><option value="1.7778">Wide 16:9</option></select></label>
+    <label>Cell <input type="number" id="px" min="20" max="300" value="120"> px</label></span>
+  <span><label>Name <input type="text" id="name" value="fig_001"></label><button id="bPng" class="main" title="Ctrl+S">Save picture</button><button id="bJson">Save data</button><button id="bOpen">Open data</button><button id="bDir">Choose folder</button><button id="bKit">Load kit.glb</button></span>
+  <input type="file" id="file" accept=".json" hidden><input type="file" id="kitFile" accept=".glb" hidden>
+</header>
+<div id="pool" aria-label="Pieces. Drag one onto the board, or tap to add it."></div>
+<div id="stage"></div>
+<footer><span id="msg">Drag a piece onto the board.</span><span id="list" style="display:flex;gap:6px"></span></footer>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Same starting shapes as PentoFigure.html, so saved data means the same thing in both
+const SHAPES = {
+  F:[[1,0],[2,0],[0,1],[1,1],[1,2]], I:[[0,0],[0,1],[0,2],[0,3],[0,4]], L:[[0,0],[0,1],[0,2],[0,3],[1,3]],
+  N:[[1,0],[1,1],[0,1],[0,2],[0,3]], P:[[0,0],[1,0],[0,1],[1,1],[0,2]], T:[[0,0],[1,0],[2,0],[1,1],[1,2]],
+  U:[[0,0],[2,0],[0,1],[1,1],[2,1]], V:[[0,0],[0,1],[0,2],[1,2],[2,2]], W:[[0,0],[0,1],[1,1],[1,2],[2,2]],
+  X:[[1,0],[0,1],[1,1],[2,1],[1,2]], Y:[[1,0],[1,1],[0,2],[1,2],[1,3]], Z:[[0,0],[1,0],[1,1],[1,2],[2,2]]};
+const COLORS = {F:'#FFADA6',I:'#FDCFAB',L:'#FEE1A7',N:'#D2E3AD',P:'#6BB091',T:'#76E1D7',U:'#85D7EF',V:'#A9C7E9',W:'#CBBBE8',X:'#F0B6DF',Y:'#FFAFD0',Z:'#ECD2C1'};
+const BG = {white:'#ffffff', paper:'#f3ece0', night:'#232848', dark:'#2a2a2a', none:null};
+const FRONT = .48;
+const $ = id => document.getElementById(id);
+
+let fig = {cols:10, rows:6, pieces:[]};     // piece: {k, rot 0-3, flip, x, y} in cells
+let sel = null, drag = null, undo = [], redo = [], dir = null;
+
+/* ---------- grid rules ---------- */
+function cellsOf(p) {                        // flip first, then quarter turns clockwise
+  let c = SHAPES[p.k].map(a => [...a]);
+  if (p.flip) c = c.map(([x, y]) => [-x, y]);
+  for (let i = 0; i < p.rot; i++) c = c.map(([x, y]) => [-y, x]);
+  const mx = Math.min(...c.map(a => a[0])), my = Math.min(...c.map(a => a[1]));
+  return c.map(([x, y]) => [x - mx, y - my]);
+}
+const sizeOf = p => { const c = cellsOf(p); return [Math.max(...c.map(a => a[0])) + 1, Math.max(...c.map(a => a[1])) + 1]; };
+const absolute = (p, x = p.x, y = p.y) => cellsOf(p).map(([a, b]) => [a + x, b + y]);
+const inCell = ([x, y]) => x >= 0 && y >= 0 && x < fig.cols && y < fig.rows;
+const inGrid = (p, x = p.x, y = p.y) => absolute(p, x, y).every(inCell);
+const free = (p, x, y) => {
+  const mine = absolute(p, x, y);
+  return !fig.pieces.some(q => q !== p && absolute(q).some(([a, b]) => mine.some(([c, d]) => Math.abs(a - c) < .99 && Math.abs(b - d) < .99)));
+};
+// fully on the board or fully off it, never sticking out
+const fine = (p, x, y) => free(p, x, y) && (inGrid(p, x, y) || !absolute(p, x, y).some(inCell));
+function nearest(p, x, y, reach = 1.6) {
+  let best = null;
+  for (let i = Math.floor(x - reach); i <= x + reach; i++) for (let j = Math.floor(y - reach); j <= y + reach; j++) {
+    const d = Math.hypot(i - x, j - y);
+    if (d <= reach && (!best || d < best.d) && fine(p, i, j)) best = {x:i, y:j, d};
+  }
+  return best;
+}
+// with gravity, a piece enters from above its column and falls
+function landing(p, x, y) {
+  const [w, h] = sizeOf(p), col = Math.round(x);
+  if (col < 0 || col + w > fig.cols || y >= fig.rows) return nearest(p, x, y);
+  let row = Math.min(Math.round(y), fig.rows - h);
+  while (!free(p, col, row) && row > -h) row--;
+  while (row + h < fig.rows && free(p, col, row + 1)) row++;
+  return row >= 0 && free(p, col, row) ? {x:col, y:row} : null;
+}
+const target = (p, x, y) => $('gravity').checked ? landing(p, x, y) : nearest(p, x, y);
+function fall() {
+  if (!$('gravity').checked) return;
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (const p of fig.pieces) if (inGrid(p) && inGrid(p, p.x, p.y + 1) && free(p, p.x, p.y + 1)) { p.y++; moved = true; }
+  }
+}
+// the face goes on a top cube, as close to the middle as possible, and never rotates
+function headOf(cells) {
+  const top = Math.min(...cells.map(c => c[1])), mid = cells.reduce((s, c) => s + c[0], 0) / 5;
+  return cells.filter(c => c[1] === top).sort((a, b) => Math.abs(a[0] - mid) - Math.abs(b[0] - mid) || a[0] - b[0])[0];
+}
+
+/* ---------- 3D ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene(), pieces = new THREE.Group(), board = new THREE.Group(), preview = new THREE.Group();
+scene.add(board, pieces, preview, new THREE.HemisphereLight(0xffffff, 0x9b8f88, 2));
+const sun = new THREE.DirectionalLight(0xfff0e2, 1.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-40, right:40, top:40, bottom:-40, far:200});
+scene.add(sun, sun.target);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 500);
+const templates = {};
+let view = {x0:0, y0:0, x1:10, y1:6};
+
+function frame(bounds, width, height) {      // bounds are in cells, y downwards
+  const cx = (bounds.x0 + bounds.x1) / 2, cy = -(bounds.y0 + bounds.y1) / 2;
+  const scale = Math.max((bounds.x1 - bounds.x0) / width, (bounds.y1 - bounds.y0) / height);
+  Object.assign(camera, {left:-width * scale / 2, right:width * scale / 2, top:height * scale / 2, bottom:-height * scale / 2});
+  const t = $('tilt').checked;
+  camera.position.set(cx + (t ? 30 : 0), cy + (t ? 35 : 0), 100);
+  camera.lookAt(cx, cy, 0);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  sun.position.set(cx - 12, cy + 18, 30);
+  sun.target.position.set(cx, cy, 0);
+}
+function bounds(margin, withOutside = true) {
+  const b = {x0:0, y0:0, x1:fig.cols, y1:fig.rows};
+  for (const p of fig.pieces) if (withOutside || inGrid(p)) for (const [x, y] of absolute(p)) {
+    b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x + 1); b.y1 = Math.max(b.y1, y + 1);
+  }
+  return {x0:b.x0 - margin, y0:b.y0 - margin, x1:b.x1 + margin, y1:b.y1 + margin};
+}
+function draw() {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h);
+  frame(view, w, h);
+  renderer.render(scene, camera);
+}
+function model(p) {
+  const group = new THREE.Group(), cells = cellsOf(p), head = headOf(cells), kit = templates[p.k];
+  for (const c of cells) {
+    const cube = kit.cube.clone(true);
+    cube.position.set(c[0] + .5, -(c[1] + .5), 0);
+    cube.traverse(o => { if (o.userData.stamp) o.visible = $('letters').checked; });
+    if (c === head) { const face = kit.face.clone(true); face.visible = $('faces').checked; cube.add(face); }
+    else { const letter = kit.letter.clone(true); letter.visible = $('letters').checked; cube.add(letter); }
+    group.add(cube);
+  }
+  return group;
+}
+const tile = new THREE.BoxGeometry(.96, .96, .1), mat = new THREE.MeshStandardMaterial({color:'#d9d6e0', roughness:1});
+const previewGeometry = new THREE.PlaneGeometry(.9, .9);
+const previewMaterial = new THREE.MeshBasicMaterial({color:'#4b4466', transparent:true, opacity:.25, depthWrite:false});
+function buildBoard() {
+  board.clear();
+  if (!$('grid').checked) return;
+  for (let x = 0; x < fig.cols; x++) for (let y = 0; y < fig.rows; y++) {
+    const m = new THREE.Mesh(tile, mat);
+    m.position.set(x + .5, -(y + .5), -.56);
+    m.receiveShadow = true;
+    board.add(m);
+  }
+}
+function render() {                          // rebuild the scene from the data
+  pieces.clear();
+  preview.clear();
+  buildBoard();
+  for (const p of fig.pieces) {
+    const g = model(p), held = drag && drag.p === p;
+    g.position.set(p.x, -p.y, held ? 1.2 : p === sel ? .25 : 0);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    pieces.add(g);
+  }
+  if (!drag) view = bounds(1.2);             // keep the camera still while dragging
+  if (drag && drag.moved) {
+    const spot = target(drag.p, drag.p.x, drag.p.y);
+    if (spot) for (const [x, y] of absolute(drag.p, spot.x, spot.y)) {
+      const m = new THREE.Mesh(previewGeometry, previewMaterial);
+      m.position.set(x + .5, -(y + .5), -.49);
+      preview.add(m);
+    }
+  }
+  $('stage').style.background = BG[$('bg').value] ?? 'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/24px 24px';
+  for (const id of ['bRot','bFlip','bDup','bDel']) $(id).disabled = !sel;
+  $('bUndo').disabled = !undo.length;
+  $('bRedo').disabled = !redo.length;
+  draw();
+}
+
+/* ---------- kit ---------- */
+function chalk(material) {                   // simple plaster mottle
+  material.roughness = .95;
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 vP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
+    shader.fragmentShader = 'varying vec3 vP;\nfloat h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.94 + 0.1*h(floor(vP*40.0));');
+  };
+}
+function useKit(root) {
+  const next = {};
+  for (const k in SHAPES) {
+    const [cube, face, letter] = ['cube_', 'face_', 'letter_'].map(n => root.getObjectByName(n + k));
+    if (!cube || !face || !letter) throw new Error('this is not kit.glb (missing parts for ' + k + ')');
+    cube.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox();
+      const size = o.geometry.boundingBox.getSize(new THREE.Vector3());
+      o.userData.stamp = Math.max(size.x, size.y, size.z) < .6;   // small meshes are the letter stamps
+      if (!o.userData.stamp) chalk(o.material);
+    });
+    next[k] = {cube, face, letter};
+  }
+  Object.assign(templates, next);
+}
+function standIn() {                         // used until kit.glb is loaded
+  const box = new RoundedBoxGeometry(.96, .96, .96, 3, .15), dark = new THREE.MeshStandardMaterial({color:'#22222b'});
+  for (const k in SHAPES) {
+    const cube = new THREE.Mesh(box, new THREE.MeshStandardMaterial({color:COLORS[k]}));
+    chalk(cube.material);
+    const face = new THREE.Group();
+    for (const x of [-.2, .2]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 10), dark); eye.position.set(x, .1, .5); face.add(eye); }
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 8, 20, Math.PI), dark);
+    mouth.position.set(0, -.14, .5);
+    mouth.rotation.z = Math.PI;
+    face.add(mouth);
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.font = '700 30px system-ui';
+    g.fillStyle = 'rgba(45,42,58,.4)';
+    g.fillText(k, 34, 54);
+    const letter = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true}));
+    letter.position.z = FRONT + .01;
+    templates[k] = {cube, face, letter};
+  }
+}
+function thumbnails() {
+  $('pool').textContent = '';
+  const shown = [pieces.visible, board.visible];
+  pieces.visible = board.visible = false;
+  preview.clear();
+  renderer.setPixelRatio(1);
+  renderer.setSize(160, 160, false);
+  for (const k in SHAPES) {
+    const p = {k, rot:0, flip:false, x:0, y:0}, g = model(p), [w, h] = sizeOf(p);
+    scene.add(g);
+    frame({x0:w / 2 - 2.7, x1:w / 2 + 2.7, y0:h / 2 - 2.7, y1:h / 2 + 2.7}, 160, 160);
+    renderer.render(scene, camera);
+    const img = new Image();
+    img.src = renderer.domElement.toDataURL();
+    img.alt = img.title = k;
+    img.draggable = false;
+    img.onpointerdown = e => { if (e.button === 0 && !drag) begin({k, rot:0, flip:false, x:0, y:0}, e, true); };
+    $('pool').append(img);
+    scene.remove(g);
+  }
+  [pieces.visible, board.visible] = shown;
+}
+
+/* ---------- history ---------- */
+let before = JSON.stringify(fig);
+const say = text => $('msg').textContent = text;
+function keep() {
+  try { localStorage.setItem('pentofigure3d', JSON.stringify({fig, name:$('name').value})); } catch (e) {}
+}
+function commit() {
+  fall();
+  const now = JSON.stringify(fig);
+  if (now !== before) { undo.push(before); redo = []; before = now; }
+  keep();
+  render();
+}
+function step(from, to) {
+  if (!from.length || drag) return;
+  to.push(before);
+  before = from.pop();
+  fig = JSON.parse(before);
+  sel = null;
+  $('cols').value = fig.cols;
+  $('rows').value = fig.rows;
+  keep();
+  render();
+}
+
+/* ---------- input ---------- */
+function pointAt(e) {                        // pointer position in cells, on the front of the cubes
+  const r = renderer.domElement.getBoundingClientRect();
+  const origin = new THREE.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, 0).unproject(camera);
+  const ray = camera.getWorldDirection(new THREE.Vector3());
+  origin.addScaledVector(ray, (FRONT - origin.z) / ray.z);
+  return [origin.x, -origin.y];
+}
+const pick = ([x, y]) => [...fig.pieces].reverse().find(p => absolute(p).some(([a, b]) => x >= a && x < a + 1 && y >= b && y < b + 1));
+function begin(p, e, fresh) {
+  e.preventDefault();
+  document.activeElement?.blur();
+  const [x, y] = pointAt(e), [w, h] = sizeOf(p);
+  drag = {p, fresh, dx:fresh ? w / 2 : x - p.x, dy:fresh ? h / 2 : y - p.y, sx:e.clientX, sy:e.clientY, moved:false, from:{x:p.x, y:p.y}, id:e.pointerId};
+  if (!fresh) fig.pieces.splice(fig.pieces.indexOf(p), 1);
+  fig.pieces.push(p);
+  if (fresh) { p.x = -99; p.y = -99; }       // hidden until it is dragged
+  sel = p;
+  render();
+}
+function addAnywhere(p) {                    // first free place on the board, else below it
+  for (let y = 0; y < fig.rows; y++) for (let x = 0; x < fig.cols; x++) {
+    if ($('gravity').checked) { const s = landing(p, x, 0); if (s) { p.x = s.x; p.y = s.y; return; } }
+    else if (inGrid(p, x, y) && free(p, x, y)) { p.x = x; p.y = y; return; }
+  }
+  for (let y = fig.rows + 1; ; y++) for (let x = 0; x < Math.max(fig.cols, 5); x++) if (fine(p, x, y)) { p.x = x; p.y = y; return; }
+}
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || drag) return;
+  const p = pick(pointAt(e));
+  if (p) begin(p, e, false); else { sel = null; render(); }
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+  drag.moved = true;
+  const [x, y] = pointAt(e);
+  drag.p.x = x - drag.dx;
+  drag.p.y = y - drag.dy;
+  render();
+});
+addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id || e.button !== 0) return;
+  const d = drag, p = d.p, r = $('stage').getBoundingClientRect();
+  const off = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  drag = null;
+  const remove = () => { fig.pieces.splice(fig.pieces.indexOf(p), 1); sel = null; };
+  if (!d.moved) { if (d.fresh) addAnywhere(p); else if (d.turned) Object.assign(p, target(p, p.x, p.y) ?? d.from); }
+  else if (off) remove();
+  else {
+    const spot = target(p, p.x, p.y);
+    if (spot) { p.x = spot.x; p.y = spot.y; }
+    else if (d.fresh || d.turned) { remove(); say('No room there, so the piece was not placed.'); }
+    else { p.x = d.from.x; p.y = d.from.y; say('No room there.'); }
+  }
+  commit();
+});
+addEventListener('pointercancel', () => { if (drag) { drag = null; fig = JSON.parse(before); sel = null; render(); } });
+function act(what) {
+  if (!sel) return;
+  if (what === 'rot' || what === 'flip') {
+    const old = {...sel}, [w, h] = sizeOf(sel);
+    if (what === 'rot') sel.rot = (sel.rot + 1) % 4;
+    else { sel.flip = !sel.flip; if (sel.rot % 2) sel.rot = (sel.rot + 2) % 4; }   // a left-right mirror on screen
+    const [w2, h2] = sizeOf(sel);
+    if (drag) { drag.turned = true; drag.dx = Math.min(drag.dx, w2 - .3); drag.dy = Math.min(drag.dy, h2 - .3); return render(); }
+    const spot = nearest(sel, sel.x + (w - w2) / 2, sel.y + (h - h2) / 2, 2.5);
+    if (!spot) { Object.assign(sel, old); return say('No room to turn that piece here.'); }
+    sel.x = spot.x;
+    sel.y = spot.y;
+  } else if (drag) return;
+  else if (what === 'del') { fig.pieces = fig.pieces.filter(q => q !== sel); sel = null; }
+  else if (what === 'dup') { const p = {...sel}; fig.pieces.push(p); addAnywhere(p); sel = p; }
+  commit();
+}
+renderer.domElement.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (drag) return act('rot');
+  const p = pick(pointAt(e));
+  if (p) { sel = p; act('rot'); }
+});
+addEventListener('keydown', e => {
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && k === 's') { e.preventDefault(); return savePicture(); }
+  if (['text','number'].includes(e.target.type)) return;
+  if (ctrl && k === 'z') { e.preventDefault(); return e.shiftKey ? step(redo, undo) : step(undo, redo); }
+  if (ctrl && k === 'y') { e.preventDefault(); return step(redo, undo); }
+  if (ctrl && k === 'd') { e.preventDefault(); return act('dup'); }
+  if (ctrl || e.altKey) return;
+  if (k === 'r') act('rot');
+  else if (k === 'f') act('flip');
+  else if (k === 'delete' || k === 'backspace') act('del');
+  else if (sel && !drag && k.startsWith('arrow')) {
+    e.preventDefault();
+    const [dx, dy] = {arrowleft:[-1,0], arrowright:[1,0], arrowup:[0,-1], arrowdown:[0,1]}[k];
+    if (fine(sel, sel.x + dx, sel.y + dy)) { sel.x += dx; sel.y += dy; commit(); }
+  }
+});
+for (const [id, what] of [['bRot','rot'], ['bFlip','flip'], ['bDup','dup'], ['bDel','del']]) $(id).onclick = () => act(what);
+$('bUndo').onclick = () => step(undo, redo);
+$('bRedo').onclick = () => step(redo, undo);
+$('bNew').onclick = () => { fig.pieces = []; sel = null; commit(); };
+for (const id of ['cols','rows']) $(id).onchange = () => {
+  const v = Math.round(+$(id).value);
+  if (v >= 1) fig[id] = Math.min(40, v);
+  $(id).value = fig[id];
+  commit();
+};
+$('gravity').onchange = commit;
+for (const id of ['faces','grid','tilt','bg']) $(id).onchange = render;
+$('letters').onchange = () => { thumbnails(); render(); };
+$('name').onchange = keep;
+new ResizeObserver(render).observe($('stage'));
+
+/* ---------- save and open ---------- */
+const fileName = () => $('name').value.trim().replace(/[\\/:*?"<>|]/g, '_') || 'figure';
+function picture() {
+  const chosen = sel, px = Math.min(300, Math.max(20, +$('px').value || 120));
+  sel = null;
+  render();
+  const b = bounds($('tilt').checked ? .8 : .3);
+  let w = b.x1 - b.x0, h = b.y1 - b.y0;
+  const shape = $('shape').value === 'fit' ? w / h : +$('shape').value;
+  if (w / h < shape) w = h * shape; else h = w / shape;
+  const scale = Math.min(px, 4096 / Math.max(w, h)), W = Math.round(w * scale), H = Math.round(h * scale);
+  const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  frame({x0:cx - w / 2, x1:cx + w / 2, y0:cy - h / 2, y1:cy + h / 2}, W, H);
+  const color = BG[$('bg').value];
+  renderer.setClearColor(color ?? '#000000', color ? 1 : 0);
+  renderer.render(scene, camera);
+  const blob = new Promise((ok, no) => renderer.domElement.toBlob(x => x ? ok(x) : no(new Error('Try a smaller cell size')), 'image/png'));
+  renderer.setClearColor('#000000', 0);
+  sel = chosen;
+  render();
+  return blob;
+}
+function data() {                            // same format as PentoFigure.html
+  const rows = Array.from({length:fig.rows}, () => Array(fig.cols).fill('.')), inside = [], outside = [];
+  for (const p of fig.pieces) {
+    const entry = {piece:p.k, rotation:p.rot * 90, flip:p.flip, row:p.y, col:p.x};
+    if (inGrid(p)) {
+      const cells = absolute(p).map(([x, y]) => [y, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      for (const [r, c] of cells) rows[r][c] = p.k;
+      inside.push({...entry, cells});
+    } else outside.push(entry);
+  }
+  const bg = ['none','dark'].includes($('bg').value) ? $('bg').value : 'white';
+  return JSON.stringify({format:'pento-figure', version:1, name:fileName(), image:fileName() + '.png', cols:fig.cols, rows:fig.rows,
+    grid:rows.map(r => r.join('')), pieces:inside, outside, options:{letters:$('letters').checked, outside:true, bg, px:60}}, null, 1);
+}
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function write(name, body) {
+  const out = await (await dir.getFileHandle(name, {create:true})).createWritable();
+  await out.write(body);
+  await out.close();
+}
+async function savePicture() {
+  if (drag) return;
+  const name = fileName();
+  try {
+    const png = await picture();
+    if (!dir) { download(name + '.png', png); return say('Downloaded ' + name + '.png'); }
+    const taken = await dir.getFileHandle(name + '.png').then(() => true, () => false);
+    if (taken && !confirm(`"${name}" already exists. Overwrite it?`)) return;
+    await write(name + '.png', png);
+    await write(name + '.json', data());
+    say(`Saved ${name}.png and ${name}.json`);
+    await list();
+  } catch (e) { say('Could not save: ' + e.message); }
+}
+function open(text) {
+  const d = JSON.parse(text);
+  if (d.format !== 'pento-figure' || !Array.isArray(d.pieces) || (d.outside != null && !Array.isArray(d.outside))) throw new Error('not a PentoFigure file');
+  const size = n => Number.isInteger(n) && n >= 1 && n <= 40;
+  const loaded = [...d.pieces, ...(d.outside ?? [])].map(p => ({k:p.piece, rot:p.rotation / 90, flip:!!p.flip, x:Math.round(p.col), y:Math.round(p.row)}));
+  if (!size(d.cols) || !size(d.rows) || loaded.some(p => !SHAPES[p.k] || ![0,1,2,3].includes(p.rot) || !Number.isFinite(p.x) || !Number.isFinite(p.y))) throw new Error('the data is damaged');
+  fig = {cols:d.cols, rows:d.rows, pieces:loaded};
+  $('cols').value = fig.cols;
+  $('rows').value = fig.rows;
+  $('name').value = d.name || 'figure';
+  $('gravity').checked = false;              // show it exactly as saved
+  sel = null;
+  commit();
+}
+async function list() {
+  const out = [];
+  for await (const [n, handle] of dir.entries()) {
+    if (!n.endsWith('.json')) continue;
+    const button = document.createElement('button'), img = new Image();
+    try { img.src = URL.createObjectURL(await (await dir.getFileHandle(n.slice(0, -5) + '.png')).getFile()); } catch (e) {}
+    img.alt = button.title = n.slice(0, -5);
+    button.append(img);
+    button.onclick = async () => { try { open(await (await handle.getFile()).text()); } catch (e) { say('Could not open: ' + e.message); } };
+    out.push(button);
+  }
+  $('list').replaceChildren(...out);
+}
+$('bPng').onclick = savePicture;
+$('bJson').onclick = () => download(fileName() + '.json', new Blob([data()], {type:'application/json'}));
+$('bOpen').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) try { open(await f.text()); } catch (err) { say('Could not open: ' + err.message); }
+};
+$('bDir').hidden = !window.showDirectoryPicker;
+$('bDir').onclick = async () => {
+  try { dir = await showDirectoryPicker({mode:'readwrite'}); await list(); say('Saving to ' + dir.name); }
+  catch (e) { if (e.name !== 'AbortError') say('Could not open the folder: ' + e.message); }
+};
+$('bKit').onclick = () => $('kitFile').click();
+$('kitFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { useKit((await new GLTFLoader().parseAsync(await f.arrayBuffer(), '')).scene); thumbnails(); render(); say('Your characters are loaded.'); }
+  catch (err) { say('Could not load: ' + err.message); }
+};
+
+/* ---------- start ---------- */
+try {
+  const saved = JSON.parse(localStorage.getItem('pentofigure3d'));
+  if (saved) { fig = saved.fig; $('name').value = saved.name; $('cols').value = fig.cols; $('rows').value = fig.rows; before = JSON.stringify(fig); }
+} catch (e) {}
+standIn();
+try { useKit((await new GLTFLoader().loadAsync('../../data/models/kit.glb')).scene); say('Gomasu kit loaded. Drag a piece onto the board.'); }
+catch (e) { say('Showing stand-in pieces. Press "Load kit.glb" to use your characters.'); }
+thumbnails();
+render();
+</script>
+</body>
+</html>
