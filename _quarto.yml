@@ -7,6 +7,7 @@ project:
   resources:
     - data/
     - assets/
+    - experimental/character-3d/
 
 website:
   title: "五マスの人たち。"
