@@ -47,10 +47,15 @@ export function createStage(container) {
 
   // Width/height are world-space dimensions including any desired margin.
   let framing = [12, 8];
+  let canvasWidth = 0, canvasHeight = 0;
   function resize() {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    if (w !== canvasWidth || h !== canvasHeight) {
+      renderer.setSize(w, h, false);
+      canvasWidth = w;
+      canvasHeight = h;
+    }
     const aspect = w / h;
     const halfH = Math.max(framing[1] / 2, framing[0] / (2 * aspect));
     camera.top = halfH;

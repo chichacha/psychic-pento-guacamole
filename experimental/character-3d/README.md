@@ -2,7 +2,7 @@
 
 A standalone prototype in the Secret Lab, not a change to the existing character page or the Unity app.
 
-- [models.html](models.html): meet each of the twelve original Blender characters; select a piece on the board, drag to turn it, or inspect the front and back.
+- [models.html](models.html): meet each of the twelve original Blender characters; select a piece on the board, drag horizontally and vertically to orbit it (including from above or below), or reset to the front and back. Arrow keys also change the view.
 - [puzzle.html](puzzle.html): animate between the real 6 × 10 layouts in the exported solutions file. Browse by index, shuffle, autoplay, or view the board straight on.
 
 ## Run locally

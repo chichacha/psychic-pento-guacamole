@@ -1,12 +1,13 @@
 import { THREE, IDS, reduced, $, json, model, createStage, makeTray } from './scene.js';
 
 const stage = createStage($('stage'));
-stage.camera.position.set(0, 2.7, 25);
-stage.camera.lookAt(0, 0, 0);
+const DEFAULT_ELEVATION = Math.atan2(2.7, 25);
+const MAX_ELEVATION = THREE.MathUtils.degToRad(85);
+const CAMERA_DISTANCE = Math.hypot(2.7, 25);
 const pivot = new THREE.Group();
 stage.scene.add(pivot);
 stage.renderer.domElement.tabIndex = 0;
-stage.renderer.domElement.setAttribute('aria-label', '3Dキャラクター。左右の矢印キーで回転できます。');
+stage.renderer.domElement.setAttribute('aria-label', '3Dキャラクター。ドラッグまたは上下左右の矢印キーで視点を変えられます。');
 
 const board = createStage($('board'));
 const tray = new THREE.Group();
@@ -21,6 +22,8 @@ const buttons = new Map();
 let current = IDS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'X';
 let request = 0;
 let angle = 0;
+let elevation = DEFAULT_ELEVATION;
+let sculptureSize = null;
 let spinning = !reduced;
 let drag = null;
 let hovered = null;
@@ -32,7 +35,28 @@ function setSpin(value) {
   $('spin').textContent = value ? '回転を止める' : '自動で回す';
 }
 setSpin(spinning);
-function turnTo(value) { setSpin(false); angle = value; }
+// Yaw turns the sculpture; elevation orbits the camera around its centre.
+function setElevation(value) {
+  elevation = THREE.MathUtils.clamp(value, -MAX_ELEVATION, MAX_ELEVATION);
+  stage.camera.position.set(0, CAMERA_DISTANCE * Math.sin(elevation), CAMERA_DISTANCE * Math.cos(elevation));
+  stage.camera.lookAt(0, 0, 0);
+
+  if (!sculptureSize) return;
+  // A yaw rotation can sweep out a circle of this radius. Project that
+  // envelope into the camera's view to keep even tall figures and props
+  // inside the frame when seen from above or below.
+  const { x, y, z } = sculptureSize;
+  const radial = Math.hypot(x / 2, z / 2);
+  const projectedHeight = y * Math.abs(Math.cos(elevation)) +
+    2 * radial * Math.abs(Math.sin(elevation));
+  stage.fit(Math.max(2, radial * 2.35), Math.max(2, projectedHeight * 1.2));
+}
+
+function turnTo(value) {
+  setSpin(false);
+  angle = value;
+  setElevation(DEFAULT_ELEVATION);
+}
 
 function showStatus(el, message) {
   el.textContent = message;
@@ -60,6 +84,8 @@ async function show(id) {
   rotors = [];
   angle = 0;
   pivot.rotation.y = 0;
+  sculptureSize = null;
+  setElevation(DEFAULT_ELEVATION);
   showStatus($('model-status'), `${details.get(id)?.name_ja ?? id} を読み込んでいます…`);
 
   try {
@@ -81,9 +107,8 @@ async function show(id) {
     asset.traverse(node => {
       if (node.name.toLowerCase().startsWith('rotor')) rotors.push(node);
     });
-    // Frame the entire sculpture, including any side props, throughout a full turn.
-    const radial = Math.hypot(size.x / 2, size.z / 2);
-    stage.fit(Math.max(2, radial * 2.35), (size.y + radial * .24) * 1.2);
+    sculptureSize = size;
+    setElevation(elevation);
     showStatus($('model-status'), '');
   } catch (error) {
     if (token !== request) return;
@@ -109,23 +134,30 @@ const canvas = stage.renderer.domElement;
 canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0 || drag !== null) return;
   setSpin(false);
-  drag = { id:event.pointerId, x:event.clientX };
+  drag = { id:event.pointerId, x:event.clientX, y:event.clientY };
   canvas.setPointerCapture(event.pointerId);
 });
 canvas.addEventListener('pointermove', event => {
   if (drag?.id !== event.pointerId) return;
   angle += (event.clientX - drag.x) * .015;
+  setElevation(elevation + (event.clientY - drag.y) * .012);
   drag.x = event.clientX;
+  drag.y = event.clientY;
 });
 for (const type of ['pointerup','pointercancel','lostpointercapture']) {
   canvas.addEventListener(type, event => { if (drag?.id === event.pointerId) drag = null; });
 }
 canvas.addEventListener('keydown', event => {
-  if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
   event.preventDefault();
+  setSpin(false);
   if (event.key === 'Home') turnTo(0);
   else if (event.key === 'End') turnTo(Math.PI);
-  else turnTo(angle + (event.key === 'ArrowLeft' ? -.26 : .26));
+  else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    setElevation(elevation + (event.key === 'ArrowUp' ? .18 : -.18));
+  } else {
+    angle += event.key === 'ArrowLeft' ? -.26 : .26;
+  }
 });
 
 // Character data is the only source for labels, colours and story copy.
