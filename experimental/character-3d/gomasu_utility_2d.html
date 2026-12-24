@@ -2,49 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PentoFigure | 2D illustration｜五マスの人たち。</title>
-<style>
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{display:grid;grid-template:auto 1fr auto / 170px 1fr;background:#eceaf1;color:#2d2a3a;font:14px/1.5 system-ui,sans-serif;user-select:none}
-header{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;background:#fff}
-header span{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.utility-nav{gap:10px;color:#4b4466} .utility-nav a{color:inherit;font-weight:700;text-underline-offset:3px}
-button,select,input{font:inherit;color:inherit;background:#fff;border:1px solid #b9b4c6;border-radius:8px;padding:3px 8px}
-button{cursor:pointer}button:disabled{opacity:.4}
-button.main{background:#4b4466;color:#fff;border-color:#4b4466;font-weight:700}
-input[type=number]{width:60px}input[type=text]{width:120px}
-#pool{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding:8px;background:#f8f7fa}
-#pool img{width:100%;aspect-ratio:1;background:#fff;border-radius:10px;cursor:grab;touch-action:none}
-#stage{position:relative;overflow:hidden;min-width:0;min-height:0}
-#stage canvas{position:absolute;inset:0;touch-action:none}
-footer{grid-column:1/3;display:flex;gap:10px;align-items:center;padding:4px 10px;background:#fff;overflow-x:auto}
-#msg{font-weight:700;white-space:nowrap}
-#list button{padding:2px}#list img{display:block;height:52px}
-@media (max-width:700px){
-  body{grid-template:auto 1fr 96px auto / 1fr}header,footer{grid-column:1}
-  header{max-height:32vh;overflow:auto}
-  #stage{grid-row:2}#pool{grid-row:3;display:flex;overflow-x:auto}#pool img{width:80px;flex:none;touch-action:pan-x}
-}
-</style>
+<title>PentoFigure | 2D illustration｜五マスの制作室</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Shantell+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="utility.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div id="app">
 <header>
-  <span class="utility-nav"><strong>PentoFigure · 2D</strong><a href="gomasu_utility_3d.html">PentoStack →</a></span>
-  <span><label>Columns <input type="number" id="cols" min="1" max="40" value="10"></label><label>Rows <input type="number" id="rows" min="1" max="40" value="6"></label></span>
-  <span><button id="bRot" title="R or right-click">Rotate</button><button id="bFlip" title="F">Flip</button><button id="bDup" title="Ctrl+D">Duplicate</button><button id="bDel" title="Delete">Delete</button><button id="bUndo" title="Ctrl+Z">Undo</button><button id="bRedo" title="Ctrl+Y">Redo</button><button id="bNew">Clear</button></span>
-  <span><label><input type="checkbox" id="gravity"> Gravity</label><label><input type="checkbox" id="faces" checked> Faces</label><label><input type="checkbox" id="letters" checked> Letters</label><label><input type="checkbox" id="grid" checked> Board</label><label><input type="checkbox" id="tilt"> 3D view</label></span>
-  <span><label>Background <select id="bg"><option value="white">White</option><option value="paper" selected>Paper</option><option value="night">Night</option><option value="dark">Dark gray</option><option value="none">Transparent</option></select></label>
-    <label>Shape <select id="shape"><option value="fit">Fit</option><option value="1">Square</option><option value="0.5625">Portrait 9:16</option><option value="1.7778">Wide 16:9</option></select></label>
-    <label>Cell <input type="number" id="px" min="20" max="300" value="120"> px</label></span>
-  <span><label>Name <input type="text" id="name" value="fig_001"></label><button id="bPng" class="main" title="Ctrl+S">Save picture</button><button id="bJson">Save data</button><button id="bOpen">Open data</button><button id="bDir">Choose folder</button><button id="bKit">Load kit.glb</button></span>
+  <div class="title"><div class="title-copy"><h1>PentoFigure</h1><p>2D illustration</p></div><nav aria-label="Studio"><a href="index.html">← Studio</a><a href="gomasu_utility_3d.html">PentoStack</a><a class="guide-link" href="#guide">How to use</a></nav></div>
+  <fieldset><legend>Board</legend><label>Columns <input type="number" id="cols" min="1" max="40" value="10"></label><label>Rows <input type="number" id="rows" min="1" max="40" value="6"></label><label><input type="checkbox" id="grid" checked> Show</label><label><input type="checkbox" id="gravity"> Gravity</label></fieldset>
+  <fieldset><legend>Piece</legend><button id="bRot" title="R or right-click">Rotate</button><button id="bFlip" title="F">Flip</button><button id="bDup" title="Ctrl+D">Duplicate</button><button id="bDel" title="Delete">Delete</button><button id="bUndo" title="Ctrl+Z">Undo</button><button id="bRedo" title="Ctrl+Y">Redo</button><button id="bNew">Clear</button></fieldset>
+  <fieldset><legend>Style</legend><label>Colours <select id="colours"><option value="original">Original</option><option value="poster">Poster</option><option value="sorbet">Sorbet</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="neon">Neon</option><option value="pencil">Pencil sketch</option></select></label><label>Background <select id="bg"><option value="white">White</option><option value="paper" selected>Paper</option><option value="night">Night</option><option value="dark">Dark gray</option><option value="none">Transparent</option></select></label><label><input type="checkbox" id="faces" checked> Faces</label><label><input type="checkbox" id="letters" checked> Letters</label><label><input type="checkbox" id="tilt"> 3D view</label></fieldset>
+  <fieldset><legend>Save</legend><label>Name <input type="text" id="name" value="fig_001"></label><label>Shape <select id="shape"><option value="fit">Fit</option><option value="1">Square</option><option value="0.5625">Portrait 9:16</option><option value="1.7778">Wide 16:9</option></select></label><label>Cell <input type="number" id="px" min="20" max="300" value="120"> px</label><button id="bPng" class="main" title="Ctrl+S">Save picture</button><button id="bStep">Save step</button><button id="bJson">Save data</button><button id="bOpen">Open data</button><button id="bDir">Choose folder</button><button id="bKit">Load kit.glb</button></fieldset>
   <input type="file" id="file" accept=".json" hidden><input type="file" id="kitFile" accept=".glb" hidden>
 </header>
 <div id="pool" aria-label="Pieces. Drag one onto the board, or tap to add it."></div>
-<div id="stage"></div>
-<footer><span id="msg">Drag a piece onto the board.</span><span id="list" style="display:flex;gap:6px"></span></footer>
+<div id="stage" aria-label="2D illustration workspace"></div>
+<footer class="figure-footer"><span id="msg" role="status">Drag a piece onto the board.</span><div id="examples" aria-label="Example figures"><span class="strip-label">Examples</span></div><div id="list" aria-label="Saved illustrations"></div></footer>
+</div>
+<section id="guide">
+<div class="guide-head"><h2>How to build a figure</h2><a href="#app">↑ Back to workspace</a></div>
+<ol>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece being dragged to the board"><rect x="40" y="24" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="62" y="24" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="18" y="46" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="40" y="46" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="40" y="68" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><path d="M96 40Q130 14 158 46" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M147 45L158 47L160 35" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="130" y="56" width="56" height="44" rx="6" fill="none" stroke="#22356f" stroke-width="2" stroke-dasharray="5 5"/></svg><h3>Pick a piece</h3><p>Drag it from the side tray to the board, or just tap it. Use as many of each as you like.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece being turned"><rect x="30" y="22" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="54" y="22" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="30" y="46" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="54" y="46" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="30" y="70" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><path d="M100 40Q122 16 146 36" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M134 37L146 37L146 25" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="140" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="162" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="140" y="70" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="162" y="70" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/></svg><h3>Turn or flip</h3><p>Press Rotate or Flip. The face always stays the right way up.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece dropping onto a stack"><path d="M10 100H190" stroke="#22356f" stroke-width="3"/><rect x="55" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="99" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="121" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="56" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="113" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="22" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="40" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><path d="M150 12V54" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M142 45L150 55L158 45" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Drop it in</h3><p>Pieces snap to squares. Switch on Gravity to make them fall and stack.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A saved picture"><rect x="44" y="8" width="112" height="94" rx="8" fill="#fff" stroke="#22356f" stroke-width="3"/><rect x="90" y="26" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="110" y="26" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="70" y="46" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="90" y="46" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="90" y="66" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><circle cx="152" cy="90" r="17" fill="#ffd23f" stroke="#22356f" stroke-width="3"/><path d="M144 90l6 6 11-12" fill="none" stroke="#22356f" stroke-width="4" stroke-linecap="round"/></svg><h3>Save the picture</h3><p>Choose colours, background and shape, then press Save picture.</p></li>
+</ol>
+<div class="notes">
+<div><h2>Shortcuts</h2><dl><dt><kbd>R</kbd> or right-click</dt><dd>rotate</dd><dt><kbd>F</kbd></dt><dd>flip</dd><dt><kbd>Delete</kbd></dt><dd>remove, or drag the piece off the board</dd><dt><kbd>Arrows</kbd></dt><dd>nudge one square</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>D</kbd></dt><dd>duplicate</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>undo / redo</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>S</kbd></dt><dd>save picture</dd></dl></div>
+<div><h2>Making a how-to</h2><p>Name your first picture <b>fig_001</b>, place one piece, then press <b>Save step</b>. The number counts up each time, so you get one illustration per move, in order. The <b>Pencil sketch</b> colours suit printed guides.</p></div>
+<div><h2>Share your work</h2><p><b>Save picture</b> exports a PNG. <b>Save data</b> keeps the editable layout as JSON; use <b>Open data</b> to reopen it later or on another computer. Your last layout is saved only in this browser.</p></div>
+</div>
+</section>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -59,6 +51,10 @@ const SHAPES = {
 const COLORS = {F:'#FFADA6',I:'#FDCFAB',L:'#FEE1A7',N:'#D2E3AD',P:'#6BB091',T:'#76E1D7',U:'#85D7EF',V:'#A9C7E9',W:'#CBBBE8',X:'#F0B6DF',Y:'#FFAFD0',Z:'#ECD2C1'};
 const BG = {white:'#ffffff', paper:'#f3ece0', night:'#232848', dark:'#2a2a2a', none:null};
 const FRONT = .48;
+// colours and figures traced from the artwork: each letter is its own pentomino, 3x size, built from 9 pieces
+const POSTER = {"I":"#206E72","P":"#822D2F","L":"#3D4F49","N":"#5E362E","U":"#C42631","X":"#E46D36","Y":"#E6943B","Z":"#E8BF41","V":"#D13832","F":"#1290A0","T":"#AA2430","W":"#E04C32"};
+// name: [columns, rows, [[piece, quarter turns, flipped, column, row], ...]]
+const EXAMPLES = {"F":[9,9,[["I",1,0,3,0],["P",2,0,7,0],["L",1,0,3,1],["N",3,1,3,2],["U",1,0,0,3],["X",0,0,1,3],["Y",2,1,4,3],["Z",0,0,3,5],["V",0,0,3,6]]],"I":[3,15,[["P",1,0,0,0],["F",3,0,0,1],["N",2,1,0,3],["Y",2,1,1,3],["T",3,0,0,6],["U",3,0,1,8],["L",2,1,0,9],["Z",0,1,0,11],["V",3,0,0,12]]],"L":[6,12,[["I",0,0,0,0],["P",0,1,1,0],["N",0,1,1,2],["F",2,1,0,4],["T",3,0,0,6],["W",1,0,0,8],["Z",1,1,2,9],["V",2,0,3,9],["Y",1,0,0,10]]],"N":[6,12,[["L",2,1,3,0],["P",2,0,4,0],["F",0,0,3,3],["I",0,0,5,4],["Z",1,0,1,5],["Y",0,1,0,6],["T",1,0,2,6],["W",1,0,1,8],["U",0,0,0,10]]],"P":[6,9,[["F",0,1,0,0],["L",3,1,2,0],["I",0,0,0,1],["W",3,0,1,1],["N",0,1,4,1],["Z",1,0,1,3],["T",2,0,3,3],["Y",0,0,1,5],["U",1,0,0,6]]],"T":[9,9,[["I",1,0,0,0],["F",0,1,5,0],["U",3,0,7,0],["P",3,0,0,1],["L",3,1,2,1],["W",2,0,3,2],["Y",2,0,3,3],["Z",0,1,3,5],["V",3,0,3,6]]],"U":[9,6,[["I",0,0,0,0],["L",2,1,1,0],["V",1,0,6,0],["N",2,1,2,1],["Z",0,1,6,1],["Y",0,0,7,2],["T",2,0,3,3],["W",0,0,5,3],["P",1,1,0,4]]],"V":[9,9,[["L",2,1,6,0],["N",0,0,7,0],["I",0,0,8,2],["P",0,1,6,4],["U",1,0,0,6],["F",0,0,1,6],["W",1,0,3,6],["Z",1,1,6,6],["Y",1,0,4,7]]],"W":[9,9,[["I",0,0,0,0],["L",2,1,1,0],["N",2,1,2,1],["Z",0,1,3,3],["P",1,1,0,4],["T",2,0,4,4],["V",0,0,3,6],["U",3,0,7,6],["Y",3,0,4,7]]],"X":[9,9,[["I",0,0,3,0],["L",2,1,4,0],["V",0,0,5,1],["U",2,0,0,3],["T",1,0,6,3],["Y",1,0,0,4],["N",3,0,4,4],["F",3,1,3,5],["P",1,1,3,7]]],"Y":[6,12,[["L",2,0,3,0],["I",0,0,5,0],["V",3,0,1,1],["T",3,0,0,3],["N",1,1,1,4],["P",0,1,4,5],["W",0,0,3,6],["F",3,0,3,8],["U",0,0,3,10]]],"Z":[9,9,[["I",1,0,0,0],["F",1,1,3,0],["P",3,1,0,1],["L",2,0,2,2],["N",0,0,4,2],["T",2,0,4,4],["V",0,0,3,6],["U",3,0,7,6],["Y",3,0,4,7]]]};
 const $ = id => document.getElementById(id);
 
 let fig = {cols:10, rows:6, pieces:[]};     // piece: {k, rot 0-3, flip, x, y} in cells
@@ -156,14 +152,31 @@ function draw() {
   frame(view, w, h);
   renderer.render(scene, camera);
 }
+const PALETTES = {"poster":{"I":"#206E72","P":"#822D2F","L":"#3D4F49","N":"#5E362E","U":"#C42631","X":"#E46D36","Y":"#E6943B","Z":"#E8BF41","V":"#D13832","F":"#1290A0","T":"#AA2430","W":"#E04C32"},"sorbet":{"F":"#FF9AA2","I":"#FFB7B2","L":"#FFDAC1","N":"#FFF1B5","P":"#E2F0CB","T":"#B5EAD7","U":"#A8E6E2","V":"#AFD7F5","W":"#C7CEEA","X":"#E0BBE4","Y":"#F6C1DC","Z":"#F8E1C4"},"ocean":{"F":"#7FDBDA","I":"#49C6E5","L":"#9BE7FF","N":"#5AA9E6","P":"#B8F2E6","T":"#3FB8AF","U":"#8ECAE6","V":"#A9D6E5","W":"#6FA8DC","X":"#CDEFF2","Y":"#56CFE1","Z":"#BFD7FF"},"forest":{"F":"#C9D99A","I":"#A7C957","L":"#E9D8A6","N":"#8AB17D","P":"#D4A373","T":"#B5C99A","U":"#E6B89C","V":"#97A97C","W":"#CCD5AE","X":"#DDA15E","Y":"#A3C4A3","Z":"#F0E0BC"},"neon":{"F":"#FF5D8F","I":"#FF8A3D","L":"#FFD23F","N":"#C6F432","P":"#3DF58B","T":"#2EF2D0","U":"#31D2FF","V":"#6C9BFF","W":"#A77BFF","X":"#E36BFF","Y":"#FF66C4","Z":"#FF7A7A"},"pencil":{"F":"#F4F4F2","I":"#E3E3E0","L":"#D2D2CF","N":"#C2C2BF","P":"#EDEDEA","T":"#DADAD7","U":"#CACAC7","V":"#BABAB7","W":"#E8E8E5","X":"#D6D6D3","Y":"#C6C6C3","Z":"#B4B4B1"}};
+const tints = {};
+function tint(set, k, stamp) {               // a palette colour, darker for the letter stamps
+  const id = set + k + (stamp ? '-stamp' : '');
+  if (!tints[id]) {
+    const m = new THREE.MeshStandardMaterial({color:PALETTES[set][k], roughness:.95});
+    if (stamp) m.color.multiplyScalar(.65); else chalk(m);
+    tints[id] = m;
+  }
+  return tints[id];
+}
+function recolour(part, k) {                 // "original" keeps the colours from kit.glb
+  const set = $('colours').value;
+  if (set === 'original') return;
+  part.traverse(o => { if (o.isMesh && !o.material.map) o.material = tint(set, k, o.userData.stamp); });
+}
 function model(p) {
   const group = new THREE.Group(), cells = cellsOf(p), head = headOf(cells), kit = templates[p.k];
   for (const c of cells) {
     const cube = kit.cube.clone(true);
     cube.position.set(c[0] + .5, -(c[1] + .5), 0);
     cube.traverse(o => { if (o.userData.stamp) o.visible = $('letters').checked; });
+    recolour(cube, p.k);
     if (c === head) { const face = kit.face.clone(true); face.visible = $('faces').checked; cube.add(face); }
-    else { const letter = kit.letter.clone(true); letter.visible = $('letters').checked; cube.add(letter); }
+    else { const letter = kit.letter.clone(true); letter.visible = $('letters').checked; letter.traverse(o => { if (o.isMesh) o.userData.stamp = true; }); recolour(letter, p.k); cube.add(letter); }
     group.add(cube);
   }
   return group;
@@ -270,6 +283,18 @@ function thumbnails() {
     img.src = renderer.domElement.toDataURL();
     img.alt = img.title = k;
     img.draggable = false;
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Add ' + k + ' piece');
+    img.onkeydown = e => {
+      if (!['Enter',' '].includes(e.key) || drag) return;
+      e.preventDefault();
+      const p = {k, rot:0, flip:false, x:0, y:0};
+      addAnywhere(p);
+      fig.pieces.push(p);
+      sel = p;
+      commit();
+    };
     img.onpointerdown = e => { if (e.button === 0 && !drag) begin({k, rot:0, flip:false, x:0, y:0}, e, true); };
     $('pool').append(img);
     scene.remove(g);
@@ -278,10 +303,25 @@ function thumbnails() {
 }
 
 /* ---------- history ---------- */
+// Save illustration choices separately from the cell placement format.
+function presentation() {
+  const settings = {colours:$('colours').value, bg:$('bg').value, faces:$('faces').checked, letters:$('letters').checked};
+  Object.assign(settings, {grid:$('grid').checked, tilt:$('tilt').checked, shape:$('shape').value, px:+$('px').value || 120});
+  return settings;
+}
+function restorePresentation(settings) {
+  if (!settings || typeof settings !== 'object') return;
+  if (settings.colours === 'original' || Object.hasOwn(PALETTES, settings.colours)) $('colours').value = settings.colours;
+  if (Object.hasOwn(BG, settings.bg)) $('bg').value = settings.bg;
+  for (const id of ['faces','letters']) if (typeof settings[id] === 'boolean') $(id).checked = settings[id];
+  for (const id of ['grid','tilt']) if (typeof settings[id] === 'boolean') $(id).checked = settings[id];
+  if (['fit','1','0.5625','1.7778'].includes(settings.shape)) $('shape').value = settings.shape;
+  if (Number.isFinite(settings.px)) $('px').value = Math.max(20,Math.min(300,settings.px));
+}
 let before = JSON.stringify(fig);
 const say = text => $('msg').textContent = text;
 function keep() {
-  try { localStorage.setItem('pentofigure3d', JSON.stringify({fig, name:$('name').value})); } catch (e) {}
+  try { localStorage.setItem('pentofigure3d', JSON.stringify({fig, name:$('name').value, presentation:presentation()})); } catch (e) {}
 }
 function commit() {
   fall();
@@ -411,8 +451,9 @@ for (const id of ['cols','rows']) $(id).onchange = () => {
   commit();
 };
 $('gravity').onchange = commit;
-for (const id of ['faces','grid','tilt','bg']) $(id).onchange = render;
-$('letters').onchange = () => { thumbnails(); render(); };
+for (const id of ['faces','grid','tilt','bg']) $(id).onchange = () => { keep(); render(); };
+$('letters').onchange = $('colours').onchange = () => { keep(); thumbnails(); render(); };
+for (const id of ['shape','px']) $(id).onchange = keep;
 $('name').onchange = keep;
 new ResizeObserver(render).observe($('stage'));
 
@@ -452,7 +493,7 @@ function data() {                            // same format as PentoFigure.html
   }
   const bg = ['none','dark'].includes($('bg').value) ? $('bg').value : 'white';
   return JSON.stringify({format:'pento-figure', version:1, name:fileName(), image:fileName() + '.png', cols:fig.cols, rows:fig.rows,
-    grid:rows.map(r => r.join('')), pieces:inside, outside, options:{letters:$('letters').checked, outside:true, bg, px:60}}, null, 1);
+    grid:rows.map(r => r.join('')), pieces:inside, outside, options:{letters:$('letters').checked, outside:true, bg, px:60}, presentation:presentation()}, null, 1);
 }
 function download(name, blob) {
   const a = document.createElement('a');
@@ -471,13 +512,14 @@ async function savePicture() {
   const name = fileName();
   try {
     const png = await picture();
-    if (!dir) { download(name + '.png', png); return say('Downloaded ' + name + '.png'); }
+    if (!dir) { download(name + '.png', png); say('Downloaded ' + name + '.png'); return true; }
     const taken = await dir.getFileHandle(name + '.png').then(() => true, () => false);
     if (taken && !confirm(`"${name}" already exists. Overwrite it?`)) return;
     await write(name + '.png', png);
     await write(name + '.json', data());
     say(`Saved ${name}.png and ${name}.json`);
     await list();
+    return true;
   } catch (e) { say('Could not save: ' + e.message); }
 }
 function open(text) {
@@ -491,7 +533,9 @@ function open(text) {
   $('rows').value = fig.rows;
   $('name').value = d.name || 'figure';
   $('gravity').checked = false;              // show it exactly as saved
+  restorePresentation(d.presentation);
   sel = null;
+  thumbnails();
   commit();
 }
 async function list() {
@@ -507,7 +551,14 @@ async function list() {
   }
   $('list').replaceChildren(...out);
 }
+// save a picture, then count the name up: step_001, step_002 ...
+function nextName() {
+  const name = $('name').value.trim(), m = /^(.*?)(\d+)$/.exec(name);
+  $('name').value = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : name + '_002';
+  keep();
+}
 $('bPng').onclick = savePicture;
+$('bStep').onclick = async () => { if (await savePicture()) nextName(); };
 $('bJson').onclick = () => download(fileName() + '.json', new Blob([data()], {type:'application/json'}));
 $('bOpen').onclick = () => $('file').click();
 $('file').onchange = async e => {
@@ -529,10 +580,42 @@ $('kitFile').onchange = async e => {
   catch (err) { say('Could not load: ' + err.message); }
 };
 
+/* ---------- examples ---------- */
+function loadExample(name) {
+  if (drag) return;
+  const [cols, rows, list] = EXAMPLES[name];
+  fig = {cols, rows, pieces:list.map(([k, rot, flip, x, y]) => ({k, rot, flip:!!flip, x, y}))};
+  sel = null;
+  $('cols').value = cols;
+  $('rows').value = rows;
+  $('name').value = 'letter_' + name;
+  $('gravity').checked = false;              // keep the shape as drawn
+  $('grid').checked = false;
+  $('colours').value = 'poster';
+  thumbnails();
+  commit();
+  say(`A big ${name} made of small pieces. Undo restores your previous arrangement.`);
+}
+for (const [name, [cols, rows, list]] of Object.entries(EXAMPLES)) {
+  const button = document.createElement('button'), c = document.createElement('canvas');
+  c.width = c.height = 80;
+  c.style.width = c.style.height = '40px';
+  const g = c.getContext('2d'), size = 76 / Math.max(cols, rows);
+  for (const [k, rot, flip, x, y] of list) {
+    g.fillStyle = POSTER[k];
+    for (const [a, b] of cellsOf({k, rot, flip})) g.fillRect((80 - cols * size) / 2 + (x + a) * size, (80 - rows * size) / 2 + (y + b) * size, size + .5, size + .5);
+  }
+  button.title = 'Example ' + name;
+  button.setAttribute('aria-label', button.title);
+  button.append(c);
+  button.onclick = () => loadExample(name);
+  $('examples').append(button);
+}
+
 /* ---------- start ---------- */
 try {
   const saved = JSON.parse(localStorage.getItem('pentofigure3d'));
-  if (saved) { fig = saved.fig; $('name').value = saved.name; $('cols').value = fig.cols; $('rows').value = fig.rows; before = JSON.stringify(fig); }
+  if (saved?.fig?.pieces) { fig = saved.fig; $('name').value = saved.name || 'fig_001'; $('cols').value = fig.cols; $('rows').value = fig.rows; restorePresentation(saved.presentation); before = JSON.stringify(fig); }
 } catch (e) {}
 standIn();
 try { useKit((await new GLTFLoader().loadAsync('../../data/models/kit.glb')).scene); say('Gomasu kit loaded. Drag a piece onto the board.'); }
