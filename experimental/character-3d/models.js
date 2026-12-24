@@ -59,11 +59,17 @@ async function show(id) {
   pivot.clear();
   rotors = [];
   angle = 0;
+  pivot.rotation.y = 0;
   showStatus($('model-status'), `${details.get(id)?.name_ja ?? id} を読み込んでいます…`);
 
   try {
-    const asset = await model(id);
+    const source = await model(id);
     if (token !== request) return;
+    // Keep the cached GLB scene pristine. A displayed instance acquires a
+    // centering parent and animated transforms, which must not affect the
+    // next selection's world-space bounds or starting pose.
+    const asset = source.clone(true);
+    asset.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(asset);
     if (bounds.isEmpty()) throw new Error('Empty model: ' + id);
     const center = bounds.getCenter(new THREE.Vector3());
