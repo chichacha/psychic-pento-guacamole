@@ -1,0 +1,57 @@
+:root{--ink:#22356f;--paper:#fbfaf5;--line:#dbe3f4;--mark:#ffd23f;--coral:#ff6f61}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:14px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+h1,h2,h3,legend{font-family:"Shantell Sans","Atkinson Hyperlegible",system-ui,sans-serif}
+#app{min-height:740px;min-height:max(740px,100dvh);display:grid;grid-template:auto minmax(350px,1fr) auto / 176px minmax(0,1fr);gap:12px;padding:14px;user-select:none}
+header{grid-column:1/3;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;min-width:0}
+.title{display:flex;flex:1 1 100%;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;padding:0 2px 4px}.title-copy{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}.title-copy p{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0}.title nav{display:flex;flex-wrap:wrap;gap:7px 16px;align-items:center}.title nav a{text-underline-offset:3px}.title nav .guide-link{background:var(--mark);border:1.5px solid var(--ink);border-radius:8px;padding:4px 10px;text-decoration:none}
+h1{font-size:clamp(25px,3vw,32px);line-height:1.1;margin:0}
+.title a{color:var(--ink);font-weight:700}
+fieldset{margin:0;min-inline-size:0;flex:1 1 auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:2px 8px 7px;box-shadow:3px 3px 0 var(--ink)}
+legend{font-weight:700;padding:0 5px;background:var(--mark);border:2px solid var(--ink);border-radius:8px;line-height:1.3}
+button,select,input{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:4px 9px;min-height:32px}fieldset label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}input[type=checkbox]{min-height:0}
+button{cursor:pointer}button:hover:not(:disabled){background:#fff3c4}button:active:not(:disabled){transform:translate(1px,1px)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,#pool img:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button.main{background:var(--coral);color:#22143a;font-weight:700}
+input[type=number]{width:62px}input[type=text]{width:116px;min-width:0;user-select:text}input[type=checkbox]{accent-color:var(--ink)}
+#pool{overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;padding:8px;background:#fff;border:2px solid var(--ink);border-radius:14px}
+#pool img{width:100%;aspect-ratio:1;background:var(--paper);border:1.5px dashed #9aa8cf;border-radius:10px;cursor:grab;touch-action:none}
+#pool img:hover{border-style:solid;border-color:var(--ink)}
+#pool img.held{border:2.5px solid var(--coral)}
+#stage{position:relative;overflow:hidden;min-width:0;min-height:0;border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink)}
+#stage canvas{position:absolute;inset:0;touch-action:none;display:block}#stage canvas:focus-visible{outline:3px solid var(--coral);outline-offset:-4px}
+footer{grid-column:1/3;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 11px;background:#fff;border:2px solid var(--ink);border-radius:12px;min-width:0}.figure-footer{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}#examples{display:flex;gap:5px;align-items:center;overflow-x:auto;max-width:100%;padding:2px 2px 5px}#examples .strip-label{font-weight:700;flex:none;margin-right:4px}#list{display:flex;gap:6px;overflow-x:auto;max-width:100%}#list:empty{display:none}#count{white-space:nowrap;flex:none}
+#msg{font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+#examples button{padding:2px;line-height:0;flex:none;background:var(--paper)}#examples button:hover{background:#fff3c4}#list button{padding:2px}#list img{display:block;height:44px}
+#guide{max-width:1120px;margin:0 auto;padding:42px clamp(18px,4vw,42px) 64px;user-select:text;scroll-margin-top:12px}.guide-head{display:flex;gap:12px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.guide-head a{font-weight:700;color:var(--ink);text-underline-offset:3px}
+#guide h2{font-size:28px;margin:0 0 14px}
+#guide ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+#guide li{counter-increment:s;position:relative;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:14px}
+#guide li::before{content:counter(s);position:absolute;top:-12px;left:-10px;width:32px;height:32px;border:2px solid var(--ink);border-radius:50%;background:var(--mark);font:700 17px/28px "Shantell Sans",cursive;text-align:center}
+#guide svg{display:block;width:100%;height:110px}
+#guide h3{margin:6px 0 2px;font-size:18px}#guide li p{margin:0}
+.notes{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0}dt{font-weight:700}dd{margin:0}
+kbd{font:inherit;font-weight:700;background:#fff;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;padding:0 6px}
+@media (min-width: 1200px){#app{height:100dvh;min-height:760px}}
+@media (max-width: 900px){
+  #app{min-height:100dvh;grid-template:auto minmax(365px,52dvh) auto auto / minmax(0,1fr);padding:10px;gap:10px}
+  header,footer{grid-column:1}
+  #stage{grid-row:2}
+  #pool{grid-row:3;display:flex;overflow-x:auto;padding:5px;min-height:86px;align-items:center}
+  #pool img{width:74px;flex:none;touch-action:pan-x}
+  footer{grid-row:4}
+  .title{gap:6px 12px}.title nav{gap:6px 12px}
+  fieldset{flex:1 1 280px}
+}
+@media (max-width: 430px){
+  #app{grid-template:auto minmax(320px,46dvh) auto auto / minmax(0,1fr)}
+  fieldset{padding:3px 7px 7px;gap:5px}
+  button,select,input{padding:4px 7px}
+  .title-copy p{font-size:11px}
+  h1{font-size:26px}
+  #count{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button:active:not(:disabled){transform:none}}
