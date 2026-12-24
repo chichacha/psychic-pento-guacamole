@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PentoStack | 3D illustration｜五マスの制作室</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Shantell+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="utility.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="title"><div class="title-copy"><h1>PentoStack</h1><p>3D illustration</p></div><nav aria-label="Studio"><a href="index.html">← Studio</a><a href="gomasu_utility_2d.html">PentoFigure</a><a class="guide-link" href="#guide">How to use</a></nav></div>
+  <fieldset><legend>Floor</legend><label>Width <input type="number" id="width" min="3" max="16" value="8"></label><label>Depth <input type="number" id="depth" min="3" max="16" value="6"></label></fieldset>
+  <fieldset><legend>Piece</legend><button id="bTurn" title="R">Turn</button><button id="bTip" title="T">Tip</button><button id="bRoll" title="E">Roll</button><button id="bCancel" title="Delete">Remove</button><button id="bUndo" title="Ctrl+Z">Undo</button><button id="bRedo" title="Ctrl+Y">Redo</button><button id="bClear">Clear</button></fieldset>
+  <fieldset><legend>Style</legend><label>Colours <select id="colours"><option value="original">Original</option><option value="poster">Poster</option><option value="sorbet">Sorbet</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="neon">Neon</option><option value="pencil">Pencil sketch</option></select></label><label>Background <select id="bg"><option value="white">White</option><option value="paper" selected>Paper</option><option value="night">Night</option><option value="dark">Dark gray</option><option value="none">Transparent</option></select></label><label><input type="checkbox" id="faces" checked> Faces</label><label><input type="checkbox" id="letters" checked> Letters</label></fieldset>
+  <fieldset><legend>View</legend><button data-view="0,0.08">Front</button><button data-view="0.7,0.6">Corner</button><button data-view="0,1.5">Top</button></fieldset>
+  <fieldset><legend>Save</legend><label>Name <input type="text" id="name" value="step_001"></label><button id="bPng" class="main">Save picture</button><button id="bStep">Save step</button><button id="bJson">Save data</button><button id="bOpen">Open data</button><button id="bKit">Load kit.glb</button></fieldset>
+  <input type="file" id="file" accept=".json" hidden><input type="file" id="kitFile" accept=".glb" hidden>
+</header>
+<div id="pool" aria-label="Pieces"></div>
+<div id="stage" aria-label="3D illustration workspace"></div>
+<footer><span id="msg" role="status">Pick a piece, then click the floor or another piece to stack it.</span> <span id="count"></span></footer>
+</div>
+<section id="guide">
+<div class="guide-head"><h2>How to build a figure</h2><a href="#app">↑ Back to workspace</a></div>
+<ol>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece being dragged to the board"><rect x="40" y="24" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="62" y="24" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="18" y="46" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="40" y="46" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="40" y="68" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><path d="M96 40Q130 14 158 46" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M147 45L158 47L160 35" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="130" y="56" width="56" height="44" rx="6" fill="none" stroke="#22356f" stroke-width="2" stroke-dasharray="5 5"/></svg><h3>Pick a piece</h3><p>Choose it from the side tray. It waits above the floor until you place it.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece being turned"><rect x="30" y="22" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="54" y="22" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="30" y="46" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="54" y="46" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="30" y="70" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><path d="M100 40Q122 16 146 36" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M134 37L146 37L146 25" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="140" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="162" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="140" y="70" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="162" y="70" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/></svg><h3>Turn, tip, roll</h3><p>Turn spins it, Tip lays it down or stands it up, Roll cartwheels it.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece dropping onto a stack"><path d="M10 100H190" stroke="#22356f" stroke-width="3"/><rect x="55" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="99" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="121" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="56" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="113" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="22" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="40" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><path d="M150 12V54" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M142 45L150 55L158 45" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Drop it</h3><p>Click the floor or a piece. On a phone, tap the same spot twice. Click a placed piece to pick it up.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="The view spinning around a stack"><rect x="78" y="6" width="22" height="22" rx="4" fill="#FFAFD0" stroke="#22356f" stroke-width="2"/><rect x="78" y="28" width="22" height="22" rx="4" fill="#FFAFD0" stroke="#22356f" stroke-width="2"/><rect x="78" y="50" width="22" height="22" rx="4" fill="#FFAFD0" stroke="#22356f" stroke-width="2"/><rect x="78" y="72" width="22" height="22" rx="4" fill="#FFAFD0" stroke="#22356f" stroke-width="2"/><rect x="100" y="72" width="22" height="22" rx="4" fill="#FFAFD0" stroke="#22356f" stroke-width="2"/><path d="M40 66C30 108 170 108 160 66" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M150 74L160 64L170 76" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Look around and save</h3><p>Drag to spin the view and scroll to zoom, then press Save picture.</p></li>
+</ol>
+<div class="notes">
+<div><h2>Shortcuts</h2><dl><dt><kbd>R</kbd> or right-click</dt><dd>turn</dd><dt><kbd>T</kbd></dt><dd>tip</dd><dt><kbd>E</kbd></dt><dd>roll</dd><dt><kbd>Delete</kbd></dt><dd>remove the held piece</dd><dt><kbd>Esc</kbd></dt><dd>put a picked-up piece back</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>undo / redo</dd></dl></div>
+<div><h2>Making a how-to</h2><p>Name your first picture <b>step_001</b>, place one piece, then press <b>Save step</b>. The number counts up each time, so you get one illustration per move, in order. The <b>Pencil sketch</b> colours suit printed guides.</p></div>
+<div><h2>Share your work</h2><p><b>Save picture</b> exports a PNG. <b>Save data</b> keeps the editable layout as JSON; use <b>Open data</b> to reopen it later or on another computer. Your last layout is saved only in this browser.</p></div>
+</div>
+</section>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const SHAPES = {
+  F:[[1,0],[2,0],[0,1],[1,1],[1,2]], I:[[0,0],[0,1],[0,2],[0,3],[0,4]], L:[[0,0],[0,1],[0,2],[0,3],[1,3]],
+  N:[[1,0],[1,1],[0,1],[0,2],[0,3]], P:[[0,0],[1,0],[0,1],[1,1],[0,2]], T:[[0,0],[1,0],[2,0],[1,1],[1,2]],
+  U:[[0,0],[2,0],[0,1],[1,1],[2,1]], V:[[0,0],[0,1],[0,2],[1,2],[2,2]], W:[[0,0],[0,1],[1,1],[1,2],[2,2]],
+  X:[[1,0],[0,1],[1,1],[2,1],[1,2]], Y:[[1,0],[1,1],[0,2],[1,2],[1,3]], Z:[[0,0],[1,0],[1,1],[1,2],[2,2]]};
+const COLORS = {F:'#FFADA6',I:'#FDCFAB',L:'#FEE1A7',N:'#D2E3AD',P:'#6BB091',T:'#76E1D7',U:'#85D7EF',V:'#A9C7E9',W:'#CBBBE8',X:'#F0B6DF',Y:'#FFAFD0',Z:'#ECD2C1'};
+const BG = {white:'#ffffff', paper:'#f3ece0', night:'#232848', dark:'#2a2a2a', none:null};
+const FRONT = .48;
+const $ = id => document.getElementById(id);
+
+// y is height. A piece: {k, cells:[[x,y,z] x5]} in whole squares.
+let fig = {width:8, depth:6, pieces:[]};
+let hand = null;                  // {k, shape, spot: placed cells or null, from: where it was picked up}
+let undo = [], redo = [], yaw = .6, pitch = .55, zoom = 1, hover = null, press = null;
+
+/* ---------- block rules ---------- */
+const key = c => c.join();
+const flatStart = k => {          // start standing up, like the character
+  const tall = Math.max(...SHAPES[k].map(c => c[1]));
+  return SHAPES[k].map(([x, row]) => [x, tall - row, 0]);
+};
+const TURNS = {
+  turn: ([x, y, z]) => [-z, y, x],   // around the vertical
+  tip:  ([x, y, z]) => [x, -z, y],   // lay down or stand up
+  roll: ([x, y, z]) => [y, -x, z]};  // cartwheel
+function normalise(cells) {
+  const low = [0, 1, 2].map(i => Math.min(...cells.map(c => c[i])));
+  return cells.map(c => c.map((v, i) => v - low[i]));
+}
+const extent = (cells, i) => Math.max(...cells.map(c => c[i])) + 1;
+const occupied = () => new Set(fig.pieces.flatMap(p => p.cells.map(key)));
+const fits = (cells, used) => cells.every(([x, y, z]) => x >= 0 && y >= 0 && z >= 0 && x < fig.width && z < fig.depth && !used.has(key([x, y, z])));
+const highest = () => Math.max(0, ...fig.pieces.flatMap(p => p.cells.map(c => c[1] + 1)));
+
+// lower a shape from above the pile until it rests on something
+function drop(shape, column) {
+  const w = extent(shape, 0), d = extent(shape, 2);
+  if (w > fig.width || d > fig.depth) return null;
+  const clamp = (v, max) => Math.max(0, Math.min(max, v));
+  const x = clamp(column[0] - Math.floor((w - 1) / 2), fig.width - w), z = clamp(column[1] - Math.floor((d - 1) / 2), fig.depth - d);
+  const used = occupied(), at = y => shape.map(c => [c[0] + x, c[1] + y, c[2] + z]);
+  let y = highest();
+  while (y > 0 && fits(at(y - 1), used)) y--;
+  return at(y);
+}
+// after a piece leaves, whatever it was holding up falls
+function settle() {
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (const p of fig.pieces) {
+      const rest = occupied();
+      p.cells.forEach(c => rest.delete(key(c)));
+      const lower = p.cells.map(([x, y, z]) => [x, y - 1, z]);
+      if (fits(lower, rest)) { p.cells = lower; moved = true; }
+    }
+  }
+}
+// the face sits on the highest cube that has a clear front, and never rotates
+function headOf(cells) {
+  const all = new Set(cells.map(key)), open = cells.filter(([x, y, z]) => !all.has(key([x, y, z + 1])));
+  const top = Math.max(...open.map(c => c[1])), mid = cells.reduce((s, c) => s + c[0], 0) / 5;
+  return open.filter(c => c[1] === top).sort((a, b) => Math.abs(a[0] - mid) - Math.abs(b[0] - mid) || b[2] - a[2] || a[0] - b[0])[0];
+}
+
+/* ---------- 3D ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene(), pieces = new THREE.Group(), floor = new THREE.Group(), ghost = new THREE.Group();
+scene.add(floor, pieces, ghost, new THREE.HemisphereLight(0xffffff, 0x9b8f88, 2));
+const sun = new THREE.DirectionalLight(0xfff0e2, 1.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-30, right:30, top:30, bottom:-30, far:200});
+scene.add(sun, sun.target);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 500);
+const templates = {};
+
+function aim(width, height, centre, half) {
+  const scale = half * 2 / Math.min(width, height);
+  Object.assign(camera, {left:-width * scale / 2, right:width * scale / 2, top:height * scale / 2, bottom:-height * scale / 2});
+  camera.position.set(centre[0] + 80 * Math.cos(pitch) * Math.sin(yaw), centre[1] + 80 * Math.sin(pitch), centre[2] + 80 * Math.cos(pitch) * Math.cos(yaw));
+  camera.lookAt(centre[0], centre[1], centre[2]);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  sun.position.set(centre[0] - 8, centre[1] + 20, centre[2] + 14);
+  sun.target.position.set(centre[0], centre[1], centre[2]);
+}
+function aimAtPile(width, height) {
+  const tall = Math.max(highest(), 4);
+  aim(width, height, [fig.width / 2, tall / 2, fig.depth / 2], Math.hypot(fig.width, fig.depth, tall) / 2 / zoom);
+}
+function draw() {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h);
+  aimAtPile(w, h);
+  renderer.render(scene, camera);
+}
+const PALETTES = {"poster":{"I":"#206E72","P":"#822D2F","L":"#3D4F49","N":"#5E362E","U":"#C42631","X":"#E46D36","Y":"#E6943B","Z":"#E8BF41","V":"#D13832","F":"#1290A0","T":"#AA2430","W":"#E04C32"},"sorbet":{"F":"#FF9AA2","I":"#FFB7B2","L":"#FFDAC1","N":"#FFF1B5","P":"#E2F0CB","T":"#B5EAD7","U":"#A8E6E2","V":"#AFD7F5","W":"#C7CEEA","X":"#E0BBE4","Y":"#F6C1DC","Z":"#F8E1C4"},"ocean":{"F":"#7FDBDA","I":"#49C6E5","L":"#9BE7FF","N":"#5AA9E6","P":"#B8F2E6","T":"#3FB8AF","U":"#8ECAE6","V":"#A9D6E5","W":"#6FA8DC","X":"#CDEFF2","Y":"#56CFE1","Z":"#BFD7FF"},"forest":{"F":"#C9D99A","I":"#A7C957","L":"#E9D8A6","N":"#8AB17D","P":"#D4A373","T":"#B5C99A","U":"#E6B89C","V":"#97A97C","W":"#CCD5AE","X":"#DDA15E","Y":"#A3C4A3","Z":"#F0E0BC"},"neon":{"F":"#FF5D8F","I":"#FF8A3D","L":"#FFD23F","N":"#C6F432","P":"#3DF58B","T":"#2EF2D0","U":"#31D2FF","V":"#6C9BFF","W":"#A77BFF","X":"#E36BFF","Y":"#FF66C4","Z":"#FF7A7A"},"pencil":{"F":"#F4F4F2","I":"#E3E3E0","L":"#D2D2CF","N":"#C2C2BF","P":"#EDEDEA","T":"#DADAD7","U":"#CACAC7","V":"#BABAB7","W":"#E8E8E5","X":"#D6D6D3","Y":"#C6C6C3","Z":"#B4B4B1"}};
+const tints = {};
+function tint(set, k, stamp) {               // a palette colour, darker for the letter stamps
+  const id = set + k + (stamp ? '-stamp' : '');
+  if (!tints[id]) {
+    const m = new THREE.MeshStandardMaterial({color:PALETTES[set][k], roughness:.95});
+    if (stamp) m.color.multiplyScalar(.65); else chalk(m);
+    tints[id] = m;
+  }
+  return tints[id];
+}
+function recolour(part, k) {                 // "original" keeps the colours from kit.glb
+  const set = $('colours').value;
+  if (set === 'original') return;
+  part.traverse(o => { if (o.isMesh && !o.material.map) o.material = tint(set, k, o.userData.stamp); });
+}
+function model(k, cells) {
+  const group = new THREE.Group(), head = headOf(cells), kit = templates[k];
+  for (const c of cells) {
+    const cube = kit.cube.clone(true);
+    cube.position.set(c[0] + .5, c[1] + .5, c[2] + .5);
+    cube.traverse(o => { if (o.userData.stamp) o.visible = $('letters').checked; });
+    recolour(cube, k);
+    if (c === head) { const face = kit.face.clone(true); face.visible = $('faces').checked; cube.add(face); }
+    else { const letter = kit.letter.clone(true); letter.visible = $('letters').checked; letter.traverse(o => { if (o.isMesh) o.userData.stamp = true; }); recolour(letter, k); cube.add(letter); }
+    group.add(cube);
+  }
+  group.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return group;
+}
+const tile = new THREE.BoxGeometry(.96, .1, .96), paint = new THREE.MeshStandardMaterial({color:'#d9d6e0', roughness:1});
+function render() {
+  floor.clear();
+  pieces.clear();
+  ghost.clear();
+  for (let x = 0; x < fig.width; x++) for (let z = 0; z < fig.depth; z++) {
+    const m = new THREE.Mesh(tile, paint);
+    m.position.set(x + .5, -.06, z + .5);
+    m.receiveShadow = true;
+    floor.add(m);
+  }
+  for (const p of fig.pieces) {
+    const g = model(p.k, p.cells);
+    g.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
+    pieces.add(g);
+  }
+  if (hand) {
+    hand.spot = hover ? drop(hand.shape, hover) : null;
+    // with no spot yet, the piece waits above the middle of the floor
+    const cells = hand.spot ?? hand.shape.map(([x, y, z]) => [x + Math.floor((fig.width - extent(hand.shape, 0)) / 2), y + highest() + 1, z + Math.floor((fig.depth - extent(hand.shape, 2)) / 2)]);
+    ghost.add(model(hand.k, cells));
+  }
+  $('stage').style.background = BG[$('bg').value] ?? 'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/24px 24px';
+  for (const img of $('pool').children) img.classList.toggle('held', img.title === hand?.k);
+  for (const id of ['bTurn', 'bTip', 'bRoll', 'bCancel']) $(id).disabled = !hand;
+  $('bUndo').disabled = !undo.length;
+  $('bRedo').disabled = !redo.length;
+  $('count').textContent = `${fig.pieces.length} pieces, ${highest()} high`;
+  draw();
+}
+
+function chalk(material) {                   // simple plaster mottle
+  material.roughness = .95;
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 vP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
+    shader.fragmentShader = 'varying vec3 vP;\nfloat h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.94 + 0.1*h(floor(vP*40.0));');
+  };
+}
+function useKit(root) {
+  const next = {};
+  for (const k in SHAPES) {
+    const [cube, face, letter] = ['cube_', 'face_', 'letter_'].map(n => root.getObjectByName(n + k));
+    if (!cube || !face || !letter) throw new Error('this is not kit.glb (missing parts for ' + k + ')');
+    cube.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox();
+      const size = o.geometry.boundingBox.getSize(new THREE.Vector3());
+      o.userData.stamp = Math.max(size.x, size.y, size.z) < .6;   // small meshes are the letter stamps
+      if (!o.userData.stamp) chalk(o.material);
+    });
+    next[k] = {cube, face, letter};
+  }
+  Object.assign(templates, next);
+}
+function standIn() {                         // used until kit.glb is loaded
+  const box = new RoundedBoxGeometry(.96, .96, .96, 3, .15), dark = new THREE.MeshStandardMaterial({color:'#22222b'});
+  for (const k in SHAPES) {
+    const cube = new THREE.Mesh(box, new THREE.MeshStandardMaterial({color:COLORS[k]}));
+    chalk(cube.material);
+    const face = new THREE.Group();
+    for (const x of [-.2, .2]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 10), dark); eye.position.set(x, .1, .5); face.add(eye); }
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 8, 20, Math.PI), dark);
+    mouth.position.set(0, -.14, .5);
+    mouth.rotation.z = Math.PI;
+    face.add(mouth);
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.font = '700 30px system-ui';
+    g.fillStyle = 'rgba(45,42,58,.4)';
+    g.fillText(k, 34, 54);
+    const letter = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true}));
+    letter.position.z = FRONT + .01;
+    templates[k] = {cube, face, letter};
+  }
+}
+function thumbnails() {
+  $('pool').textContent = '';
+  const keepView = [yaw, pitch];
+  yaw = .45;
+  pitch = .4;
+  floor.visible = pieces.visible = ghost.visible = false;
+  renderer.setPixelRatio(1);
+  renderer.setSize(160, 160, false);
+  for (const k in SHAPES) {
+    const cells = flatStart(k), g = model(k, cells);
+    scene.add(g);
+    aim(160, 160, [extent(cells, 0) / 2, extent(cells, 1) / 2, .5], 2.9);
+    renderer.render(scene, camera);
+    const img = new Image();
+    img.src = renderer.domElement.toDataURL();
+    img.alt = img.title = k;
+    img.tabIndex = 0;
+    img.draggable = false;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Pick ' + k + ' piece');
+    img.onclick = () => take(k);
+    img.onkeydown = e => {
+      if (['Enter',' '].includes(e.key)) { e.preventDefault(); take(k); }
+    };
+    $('pool').append(img);
+    scene.remove(g);
+  }
+  [yaw, pitch] = keepView;
+  floor.visible = pieces.visible = ghost.visible = true;
+}
+
+/* ---------- history ---------- */
+// Save illustration choices separately from the cell placement format.
+function presentation() {
+  const settings = {colours:$('colours').value, bg:$('bg').value, faces:$('faces').checked, letters:$('letters').checked};
+  Object.assign(settings, {yaw, pitch, zoom});
+  return settings;
+}
+function restorePresentation(settings) {
+  if (!settings || typeof settings !== 'object') return;
+  if (settings.colours === 'original' || Object.hasOwn(PALETTES, settings.colours)) $('colours').value = settings.colours;
+  if (Object.hasOwn(BG, settings.bg)) $('bg').value = settings.bg;
+  for (const id of ['faces','letters']) if (typeof settings[id] === 'boolean') $(id).checked = settings[id];
+  if (Number.isFinite(settings.yaw)) yaw = settings.yaw;
+  if (Number.isFinite(settings.pitch)) pitch = Math.max(.05,Math.min(1.5,settings.pitch));
+  if (Number.isFinite(settings.zoom)) zoom = Math.max(.5,Math.min(3,settings.zoom));
+}
+const say = text => $('msg').textContent = text;
+const snapshot = () => JSON.stringify(fig);
+let before = snapshot();
+function keep() { try { const stable = JSON.parse(before); localStorage.setItem('pentostack', JSON.stringify({...stable, name:$('name').value, presentation:presentation()})); } catch (e) {} }
+function commit() {
+  const now = snapshot();
+  if (now !== before) { undo.push(before); redo = []; before = now; }
+  keep();
+  render();
+}
+function step(from, to) {
+  if (!from.length) return;
+  to.push(before);
+  before = from.pop();
+  fig = JSON.parse(before);
+  hand = null;
+  $('width').value = fig.width;
+  $('depth').value = fig.depth;
+  keep();
+  render();
+}
+
+/* ---------- holding and placing ---------- */
+function release() {              // give back a piece that was picked up and not placed
+  if (hand?.from) { fig = JSON.parse(before); }
+  hand = null;
+}
+function take(k) {
+  release();
+  hand = {k, shape:flatStart(k)};
+  say('Click the floor or a piece to drop it there.');
+  render();
+}
+function pickUp(piece) {
+  fig.pieces = fig.pieces.filter(p => p !== piece);
+  hand = {k:piece.k, shape:normalise(piece.cells), from:true};
+  settle();
+  say('Click to put it down, or press Remove.');
+}
+function place() {
+  if (!hand?.spot) return;
+  fig.pieces.push({k:hand.k, cells:hand.spot});
+  const k = hand.k;
+  hand = null;
+  say(`${k} is in place. Click a piece to move it again.`);
+  commit();
+}
+function remove() {
+  if (!hand) return;
+  hand = null;
+  say('Removed.');
+  commit();
+}
+function turn(how) {
+  if (!hand) return;
+  hand.shape = normalise(hand.shape.map(TURNS[how]));
+  render();
+}
+
+// what is under the pointer: the nearest cube, otherwise the floor
+function look(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  const o = new THREE.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, -1).unproject(camera);
+  const d = camera.getWorldDirection(new THREE.Vector3()), from = [o.x, o.y, o.z], dir = [d.x, d.y, d.z];
+  let best = null;
+  for (const piece of fig.pieces) for (const cell of piece.cells) {
+    let near = -Infinity, far = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const a = (cell[i] - from[i]) / (dir[i] || 1e-9), b = (cell[i] + 1 - from[i]) / (dir[i] || 1e-9);
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
+    }
+    if (near <= far && (!best || near < best.t)) best = {t:near, piece, column:[cell[0], cell[2]]};
+  }
+  if (best) return best;
+  if (dir[1] >= 0) return null;
+  const t = -from[1] / dir[1], x = Math.floor(from[0] + dir[0] * t), z = Math.floor(from[2] + dir[2] * t);
+  return x >= 0 && z >= 0 && x < fig.width && z < fig.depth ? {t, column:[x, z]} : null;
+}
+const canvas = renderer.domElement;
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  canvas.setPointerCapture(e.pointerId);
+  press = {x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, turning:false, touch:e.pointerType === 'touch'};
+});
+canvas.addEventListener('pointermove', e => {
+  if (press) {                    // dragging spins the view
+    if (!press.turning && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 6) return;
+    press.turning = true;
+    yaw -= (e.clientX - press.lastX) * .01;
+    pitch = Math.max(.05, Math.min(1.5, pitch + (e.clientY - press.lastY) * .01));
+    press.lastX = e.clientX;
+    press.lastY = e.clientY;
+    return draw();
+  }
+  if (!hand) return;
+  const column = look(e)?.column ?? null;
+  if (String(column) !== String(hover)) { hover = column; render(); }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!press) return;
+  const was = press;
+  press = null;
+  if (was.turning) { keep(); return; }
+  const seen = look(e);
+  if (hand) {
+    // on touch screens: first tap aims, second tap on the same spot places
+    const same = String(seen?.column) === String(hover);
+    hover = seen?.column ?? null;
+    if (!hover) return render();
+    hand.spot = drop(hand.shape, hover);
+    if (was.touch && !same) { say('Tap the same spot again to place it.'); return render(); }
+    place();
+  } else if (seen?.piece) {
+    hover = seen.column;
+    pickUp(seen.piece);
+    render();
+  }
+});
+canvas.addEventListener('pointercancel', () => press = null);
+canvas.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.5, Math.min(3, zoom * Math.exp(-e.deltaY * .001))); draw(); keep(); }, {passive:false});
+canvas.addEventListener('contextmenu', e => { e.preventDefault(); turn('turn'); });
+addEventListener('keydown', e => {
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (['text','number','select-one'].includes(e.target.type)) return;
+  if (ctrl && k === 'z') { e.preventDefault(); return e.shiftKey ? step(redo, undo) : step(undo, redo); }
+  if (ctrl && k === 'y') { e.preventDefault(); return step(redo, undo); }
+  if (ctrl || e.altKey) return;
+  if (k === 'r') turn('turn');
+  else if (k === 't') turn('tip');
+  else if (k === 'e') turn('roll');
+  else if (k === 'escape') { release(); render(); }
+  else if (k === 'delete' || k === 'backspace') remove();
+});
+$('bTurn').onclick = () => turn('turn');
+$('bTip').onclick = () => turn('tip');
+$('bRoll').onclick = () => turn('roll');
+$('bCancel').onclick = remove;
+$('bUndo').onclick = () => step(undo, redo);
+$('bRedo').onclick = () => step(redo, undo);
+$('bClear').onclick = () => { hand = null; fig.pieces = []; commit(); };
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { [yaw, pitch] = b.dataset.view.split(',').map(Number); draw(); keep(); };
+for (const id of ['width', 'depth']) $(id).onchange = () => {
+  release();
+  const v = Math.round(+$(id).value), i = id === 'width' ? 0 : 2;
+  const needed = Math.max(3, ...fig.pieces.flatMap(p => p.cells.map(c => c[i] + 1)));
+  if (v >= 1) fig[id] = Math.max(needed, Math.min(16, v));   // never cut off a placed piece
+  $(id).value = fig[id];
+  commit();
+};
+for (const id of ['faces', 'bg']) $(id).onchange = () => { keep(); render(); };
+$('letters').onchange = $('colours').onchange = () => { keep(); thumbnails(); render(); };
+$('name').onchange = keep;
+new ResizeObserver(render).observe($('stage'));
+
+/* ---------- save and open ---------- */
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+// save a picture, then count the name up: step_001, step_002 ...
+function nextName() {
+  const name = $('name').value.trim(), m = /^(.*?)(\d+)$/.exec(name);
+  $('name').value = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : name + '_002';
+  keep();
+}
+function savePicture() {
+  const name = fileName();          // read now: the file is written a moment later
+  release();
+  render();
+  renderer.setPixelRatio(1);
+  renderer.setSize(2000, 2000, false);
+  aimAtPile(2000, 2000);
+  const color = BG[$('bg').value];
+  renderer.setClearColor(color ?? '#000000', color ? 1 : 0);
+  renderer.render(scene, camera);
+  const result = new Promise(resolve => canvas.toBlob(blob => {
+    if (!blob) { say('Could not save picture.'); return resolve(false); }
+    download(name + '.png', blob);
+    say('Downloaded ' + name + '.png');
+    resolve(true);
+  }, 'image/png'));
+  renderer.setClearColor('#000000', 0);
+  draw();
+  return result;
+}
+const fileName = () => $('name').value.trim().replace(/[\\/:*?"<>|]/g, '_') || 'figure';
+$('bPng').onclick = savePicture;
+$('bStep').onclick = async () => { if (await savePicture()) nextName(); };
+$('bJson').onclick = () => {
+  release();
+  render();
+  const data = {format:'pento-stack', version:1, name:fileName(), width:fig.width, depth:fig.depth, pieces:fig.pieces.map(p => ({piece:p.k, cells:p.cells})), presentation:presentation()};
+  download(fileName() + '.json', new Blob([JSON.stringify(data)], {type:'application/json'}));
+};
+function open(text) {
+  const d = JSON.parse(text);
+  if (d.format !== 'pento-stack' || !Array.isArray(d.pieces)) throw new Error('not a PentoStack file');
+  const size = n => Number.isInteger(n) && n >= 3 && n <= 16;
+  if (!size(d.width) || !size(d.depth)) throw new Error('the floor size is wrong');
+  const next = {width:d.width, depth:d.depth, pieces:[]}, used = new Set();
+  for (const p of d.pieces) {
+    const ok = SHAPES[p.piece] && Array.isArray(p.cells) && p.cells.length === 5 && new Set(p.cells.map(key)).size === 5 && p.cells.every(c => c.length === 3 && c.every(Number.isInteger) &&
+      c[0] >= 0 && c[0] < d.width && c[1] >= 0 && c[1] < 200 && c[2] >= 0 && c[2] < d.depth && !used.has(key(c)));
+    if (!ok) throw new Error('the data is damaged');
+    p.cells.forEach(c => used.add(key(c)));
+    next.pieces.push({k:p.piece, cells:p.cells});
+  }
+  fig = next;
+  hand = null;
+  $('width').value = fig.width;
+  $('depth').value = fig.depth;
+  if (typeof d.name === 'string' && d.name) $('name').value = d.name;
+  restorePresentation(d.presentation);
+  thumbnails();
+  commit();
+}
+$('bOpen').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) try { open(await f.text()); say('Opened.'); } catch (err) { say('Could not open: ' + err.message); }
+};
+$('bKit').onclick = () => $('kitFile').click();
+$('kitFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { useKit((await new GLTFLoader().parseAsync(await f.arrayBuffer(), '')).scene); thumbnails(); render(); say('Your characters are loaded.'); }
+  catch (err) { say('Could not load: ' + err.message); }
+};
+
+/* ---------- start ---------- */
+try {
+  const saved = JSON.parse(localStorage.getItem('pentostack'));
+  if (saved?.pieces) { fig = {width:saved.width, depth:saved.depth, pieces:saved.pieces}; before = snapshot(); $('width').value = fig.width; $('depth').value = fig.depth; $('name').value = saved.name || 'step_001'; restorePresentation(saved.presentation); }
+} catch (e) {}
+standIn();
+try { useKit((await new GLTFLoader().loadAsync('../../data/models/kit.glb')).scene); say('Gomasu kit loaded. Pick a piece, then click to place it.'); }
+catch (e) { say('Showing stand-in pieces. Press "Load kit.glb" to use your characters.'); }
+thumbnails();
+render();
+</script>
+</body>
+</html>

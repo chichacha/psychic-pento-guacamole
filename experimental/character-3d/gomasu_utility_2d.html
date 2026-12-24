@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PentoFigure | 2D illustration｜五マスの制作室</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Shantell+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="utility.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="title"><div class="title-copy"><h1>PentoFigure</h1><p>2D illustration</p></div><nav aria-label="Studio"><a href="index.html">← Studio</a><a href="gomasu_utility_3d.html">PentoStack</a><a class="guide-link" href="#guide">How to use</a></nav></div>
+  <fieldset><legend>Board</legend><label>Columns <input type="number" id="cols" min="1" max="40" value="10"></label><label>Rows <input type="number" id="rows" min="1" max="40" value="6"></label><label><input type="checkbox" id="grid" checked> Show</label><label><input type="checkbox" id="gravity"> Gravity</label></fieldset>
+  <fieldset><legend>Piece</legend><button id="bRot" title="R or right-click">Rotate</button><button id="bFlip" title="F">Flip</button><button id="bDup" title="Ctrl+D">Duplicate</button><button id="bDel" title="Delete">Delete</button><button id="bUndo" title="Ctrl+Z">Undo</button><button id="bRedo" title="Ctrl+Y">Redo</button><button id="bNew">Clear</button></fieldset>
+  <fieldset><legend>Style</legend><label>Colours <select id="colours"><option value="original">Original</option><option value="poster">Poster</option><option value="sorbet">Sorbet</option><option value="ocean">Ocean</option><option value="forest">Forest</option><option value="neon">Neon</option><option value="pencil">Pencil sketch</option></select></label><label>Background <select id="bg"><option value="white">White</option><option value="paper" selected>Paper</option><option value="night">Night</option><option value="dark">Dark gray</option><option value="none">Transparent</option></select></label><label><input type="checkbox" id="faces" checked> Faces</label><label><input type="checkbox" id="letters" checked> Letters</label><label><input type="checkbox" id="tilt"> 3D view</label></fieldset>
+  <fieldset><legend>Save</legend><label>Name <input type="text" id="name" value="fig_001"></label><label>Shape <select id="shape"><option value="fit">Fit</option><option value="1">Square</option><option value="0.5625">Portrait 9:16</option><option value="1.7778">Wide 16:9</option></select></label><label>Cell <input type="number" id="px" min="20" max="300" value="120"> px</label><button id="bPng" class="main" title="Ctrl+S">Save picture</button><button id="bStep">Save step</button><button id="bJson">Save data</button><button id="bOpen">Open data</button><button id="bDir">Choose folder</button><button id="bKit">Load kit.glb</button></fieldset>
+  <input type="file" id="file" accept=".json" hidden><input type="file" id="kitFile" accept=".glb" hidden>
+</header>
+<div id="pool" aria-label="Pieces. Drag one onto the board, or tap to add it."></div>
+<div id="stage" aria-label="2D illustration workspace"></div>
+<footer class="figure-footer"><span id="msg" role="status">Drag a piece onto the board.</span><div id="examples" aria-label="Example figures"><span class="strip-label">Examples</span></div><div id="list" aria-label="Saved illustrations"></div></footer>
+</div>
+<section id="guide">
+<div class="guide-head"><h2>How to build a figure</h2><a href="#app">↑ Back to workspace</a></div>
+<ol>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece being dragged to the board"><rect x="40" y="24" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="62" y="24" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="18" y="46" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="40" y="46" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><rect x="40" y="68" width="22" height="22" rx="4" fill="#FFADA6" stroke="#22356f" stroke-width="2"/><path d="M96 40Q130 14 158 46" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M147 45L158 47L160 35" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="130" y="56" width="56" height="44" rx="6" fill="none" stroke="#22356f" stroke-width="2" stroke-dasharray="5 5"/></svg><h3>Pick a piece</h3><p>Drag it from the side tray to the board, or just tap it. Use as many of each as you like.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece being turned"><rect x="30" y="22" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="54" y="22" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="30" y="46" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="54" y="46" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="30" y="70" width="24" height="24" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><path d="M100 40Q122 16 146 36" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M134 37L146 37L146 25" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="140" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="162" y="48" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="140" y="70" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/><rect x="162" y="70" width="22" height="22" rx="4" fill="#6BB091" stroke="#22356f" stroke-width="2"/></svg><h3>Turn or flip</h3><p>Press Rotate or Flip. The face always stays the right way up.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A piece dropping onto a stack"><path d="M10 100H190" stroke="#22356f" stroke-width="3"/><rect x="55" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="99" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="121" y="78" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="56" width="22" height="22" rx="4" fill="#85D7EF" stroke="#22356f" stroke-width="2"/><rect x="77" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="113" y="4" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="22" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><rect x="95" y="40" width="18" height="18" rx="4" fill="#FEE1A7" stroke="#22356f" stroke-width="2"/><path d="M150 12V54" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 7"/><path d="M142 45L150 55L158 45" fill="none" stroke="#ff6f61" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Drop it in</h3><p>Pieces snap to squares. Switch on Gravity to make them fall and stack.</p></li>
+<li><svg viewBox="0 0 200 110" role="img" aria-label="A saved picture"><rect x="44" y="8" width="112" height="94" rx="8" fill="#fff" stroke="#22356f" stroke-width="3"/><rect x="90" y="26" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="110" y="26" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="70" y="46" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="90" y="46" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><rect x="90" y="66" width="20" height="20" rx="4" fill="#CBBBE8" stroke="#22356f" stroke-width="2"/><circle cx="152" cy="90" r="17" fill="#ffd23f" stroke="#22356f" stroke-width="3"/><path d="M144 90l6 6 11-12" fill="none" stroke="#22356f" stroke-width="4" stroke-linecap="round"/></svg><h3>Save the picture</h3><p>Choose colours, background and shape, then press Save picture.</p></li>
+</ol>
+<div class="notes">
+<div><h2>Shortcuts</h2><dl><dt><kbd>R</kbd> or right-click</dt><dd>rotate</dd><dt><kbd>F</kbd></dt><dd>flip</dd><dt><kbd>Delete</kbd></dt><dd>remove, or drag the piece off the board</dd><dt><kbd>Arrows</kbd></dt><dd>nudge one square</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>D</kbd></dt><dd>duplicate</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>Z</kbd> / <kbd>Y</kbd></dt><dd>undo / redo</dd><dt><kbd>Ctrl / ⌘</kbd> <kbd>S</kbd></dt><dd>save picture</dd></dl></div>
+<div><h2>Making a how-to</h2><p>Name your first picture <b>fig_001</b>, place one piece, then press <b>Save step</b>. The number counts up each time, so you get one illustration per move, in order. The <b>Pencil sketch</b> colours suit printed guides.</p></div>
+<div><h2>Share your work</h2><p><b>Save picture</b> exports a PNG. <b>Save data</b> keeps the editable layout as JSON; use <b>Open data</b> to reopen it later or on another computer. Your last layout is saved only in this browser.</p></div>
+</div>
+</section>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// Same starting shapes as PentoFigure.html, so saved data means the same thing in both
+const SHAPES = {
+  F:[[1,0],[2,0],[0,1],[1,1],[1,2]], I:[[0,0],[0,1],[0,2],[0,3],[0,4]], L:[[0,0],[0,1],[0,2],[0,3],[1,3]],
+  N:[[1,0],[1,1],[0,1],[0,2],[0,3]], P:[[0,0],[1,0],[0,1],[1,1],[0,2]], T:[[0,0],[1,0],[2,0],[1,1],[1,2]],
+  U:[[0,0],[2,0],[0,1],[1,1],[2,1]], V:[[0,0],[0,1],[0,2],[1,2],[2,2]], W:[[0,0],[0,1],[1,1],[1,2],[2,2]],
+  X:[[1,0],[0,1],[1,1],[2,1],[1,2]], Y:[[1,0],[1,1],[0,2],[1,2],[1,3]], Z:[[0,0],[1,0],[1,1],[1,2],[2,2]]};
+const COLORS = {F:'#FFADA6',I:'#FDCFAB',L:'#FEE1A7',N:'#D2E3AD',P:'#6BB091',T:'#76E1D7',U:'#85D7EF',V:'#A9C7E9',W:'#CBBBE8',X:'#F0B6DF',Y:'#FFAFD0',Z:'#ECD2C1'};
+const BG = {white:'#ffffff', paper:'#f3ece0', night:'#232848', dark:'#2a2a2a', none:null};
+const FRONT = .48;
+// colours and figures traced from the artwork: each letter is its own pentomino, 3x size, built from 9 pieces
+const POSTER = {"I":"#206E72","P":"#822D2F","L":"#3D4F49","N":"#5E362E","U":"#C42631","X":"#E46D36","Y":"#E6943B","Z":"#E8BF41","V":"#D13832","F":"#1290A0","T":"#AA2430","W":"#E04C32"};
+// name: [columns, rows, [[piece, quarter turns, flipped, column, row], ...]]
+const EXAMPLES = {"F":[9,9,[["I",1,0,3,0],["P",2,0,7,0],["L",1,0,3,1],["N",3,1,3,2],["U",1,0,0,3],["X",0,0,1,3],["Y",2,1,4,3],["Z",0,0,3,5],["V",0,0,3,6]]],"I":[3,15,[["P",1,0,0,0],["F",3,0,0,1],["N",2,1,0,3],["Y",2,1,1,3],["T",3,0,0,6],["U",3,0,1,8],["L",2,1,0,9],["Z",0,1,0,11],["V",3,0,0,12]]],"L":[6,12,[["I",0,0,0,0],["P",0,1,1,0],["N",0,1,1,2],["F",2,1,0,4],["T",3,0,0,6],["W",1,0,0,8],["Z",1,1,2,9],["V",2,0,3,9],["Y",1,0,0,10]]],"N":[6,12,[["L",2,1,3,0],["P",2,0,4,0],["F",0,0,3,3],["I",0,0,5,4],["Z",1,0,1,5],["Y",0,1,0,6],["T",1,0,2,6],["W",1,0,1,8],["U",0,0,0,10]]],"P":[6,9,[["F",0,1,0,0],["L",3,1,2,0],["I",0,0,0,1],["W",3,0,1,1],["N",0,1,4,1],["Z",1,0,1,3],["T",2,0,3,3],["Y",0,0,1,5],["U",1,0,0,6]]],"T":[9,9,[["I",1,0,0,0],["F",0,1,5,0],["U",3,0,7,0],["P",3,0,0,1],["L",3,1,2,1],["W",2,0,3,2],["Y",2,0,3,3],["Z",0,1,3,5],["V",3,0,3,6]]],"U":[9,6,[["I",0,0,0,0],["L",2,1,1,0],["V",1,0,6,0],["N",2,1,2,1],["Z",0,1,6,1],["Y",0,0,7,2],["T",2,0,3,3],["W",0,0,5,3],["P",1,1,0,4]]],"V":[9,9,[["L",2,1,6,0],["N",0,0,7,0],["I",0,0,8,2],["P",0,1,6,4],["U",1,0,0,6],["F",0,0,1,6],["W",1,0,3,6],["Z",1,1,6,6],["Y",1,0,4,7]]],"W":[9,9,[["I",0,0,0,0],["L",2,1,1,0],["N",2,1,2,1],["Z",0,1,3,3],["P",1,1,0,4],["T",2,0,4,4],["V",0,0,3,6],["U",3,0,7,6],["Y",3,0,4,7]]],"X":[9,9,[["I",0,0,3,0],["L",2,1,4,0],["V",0,0,5,1],["U",2,0,0,3],["T",1,0,6,3],["Y",1,0,0,4],["N",3,0,4,4],["F",3,1,3,5],["P",1,1,3,7]]],"Y":[6,12,[["L",2,0,3,0],["I",0,0,5,0],["V",3,0,1,1],["T",3,0,0,3],["N",1,1,1,4],["P",0,1,4,5],["W",0,0,3,6],["F",3,0,3,8],["U",0,0,3,10]]],"Z":[9,9,[["I",1,0,0,0],["F",1,1,3,0],["P",3,1,0,1],["L",2,0,2,2],["N",0,0,4,2],["T",2,0,4,4],["V",0,0,3,6],["U",3,0,7,6],["Y",3,0,4,7]]]};
+const $ = id => document.getElementById(id);
+
+let fig = {cols:10, rows:6, pieces:[]};     // piece: {k, rot 0-3, flip, x, y} in cells
+let sel = null, drag = null, undo = [], redo = [], dir = null;
+
+/* ---------- grid rules ---------- */
+function cellsOf(p) {                        // flip first, then quarter turns clockwise
+  let c = SHAPES[p.k].map(a => [...a]);
+  if (p.flip) c = c.map(([x, y]) => [-x, y]);
+  for (let i = 0; i < p.rot; i++) c = c.map(([x, y]) => [-y, x]);
+  const mx = Math.min(...c.map(a => a[0])), my = Math.min(...c.map(a => a[1]));
+  return c.map(([x, y]) => [x - mx, y - my]);
+}
+const sizeOf = p => { const c = cellsOf(p); return [Math.max(...c.map(a => a[0])) + 1, Math.max(...c.map(a => a[1])) + 1]; };
+const absolute = (p, x = p.x, y = p.y) => cellsOf(p).map(([a, b]) => [a + x, b + y]);
+const inCell = ([x, y]) => x >= 0 && y >= 0 && x < fig.cols && y < fig.rows;
+const inGrid = (p, x = p.x, y = p.y) => absolute(p, x, y).every(inCell);
+const free = (p, x, y) => {
+  const mine = absolute(p, x, y);
+  return !fig.pieces.some(q => q !== p && absolute(q).some(([a, b]) => mine.some(([c, d]) => Math.abs(a - c) < .99 && Math.abs(b - d) < .99)));
+};
+// fully on the board or fully off it, never sticking out
+const fine = (p, x, y) => free(p, x, y) && (inGrid(p, x, y) || !absolute(p, x, y).some(inCell));
+function nearest(p, x, y, reach = 1.6) {
+  let best = null;
+  for (let i = Math.floor(x - reach); i <= x + reach; i++) for (let j = Math.floor(y - reach); j <= y + reach; j++) {
+    const d = Math.hypot(i - x, j - y);
+    if (d <= reach && (!best || d < best.d) && fine(p, i, j)) best = {x:i, y:j, d};
+  }
+  return best;
+}
+// with gravity, a piece enters from above its column and falls
+function landing(p, x, y) {
+  const [w, h] = sizeOf(p), col = Math.round(x);
+  if (col < 0 || col + w > fig.cols || y >= fig.rows) return nearest(p, x, y);
+  let row = Math.min(Math.round(y), fig.rows - h);
+  while (!free(p, col, row) && row > -h) row--;
+  while (row + h < fig.rows && free(p, col, row + 1)) row++;
+  return row >= 0 && free(p, col, row) ? {x:col, y:row} : null;
+}
+const target = (p, x, y) => $('gravity').checked ? landing(p, x, y) : nearest(p, x, y);
+function fall() {
+  if (!$('gravity').checked) return;
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (const p of fig.pieces) if (inGrid(p) && inGrid(p, p.x, p.y + 1) && free(p, p.x, p.y + 1)) { p.y++; moved = true; }
+  }
+}
+// the face goes on a top cube, as close to the middle as possible, and never rotates
+function headOf(cells) {
+  const top = Math.min(...cells.map(c => c[1])), mid = cells.reduce((s, c) => s + c[0], 0) / 5;
+  return cells.filter(c => c[1] === top).sort((a, b) => Math.abs(a[0] - mid) - Math.abs(b[0] - mid) || a[0] - b[0])[0];
+}
+
+/* ---------- 3D ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('stage').appendChild(renderer.domElement);
+const scene = new THREE.Scene(), pieces = new THREE.Group(), board = new THREE.Group(), preview = new THREE.Group();
+scene.add(board, pieces, preview, new THREE.HemisphereLight(0xffffff, 0x9b8f88, 2));
+const sun = new THREE.DirectionalLight(0xfff0e2, 1.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-40, right:40, top:40, bottom:-40, far:200});
+scene.add(sun, sun.target);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 500);
+const templates = {};
+let view = {x0:0, y0:0, x1:10, y1:6};
+
+function frame(bounds, width, height) {      // bounds are in cells, y downwards
+  const cx = (bounds.x0 + bounds.x1) / 2, cy = -(bounds.y0 + bounds.y1) / 2;
+  const scale = Math.max((bounds.x1 - bounds.x0) / width, (bounds.y1 - bounds.y0) / height);
+  Object.assign(camera, {left:-width * scale / 2, right:width * scale / 2, top:height * scale / 2, bottom:-height * scale / 2});
+  const t = $('tilt').checked;
+  camera.position.set(cx + (t ? 30 : 0), cy + (t ? 35 : 0), 100);
+  camera.lookAt(cx, cy, 0);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  sun.position.set(cx - 12, cy + 18, 30);
+  sun.target.position.set(cx, cy, 0);
+}
+function bounds(margin, withOutside = true) {
+  const b = {x0:0, y0:0, x1:fig.cols, y1:fig.rows};
+  for (const p of fig.pieces) if (withOutside || inGrid(p)) for (const [x, y] of absolute(p)) {
+    b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x + 1); b.y1 = Math.max(b.y1, y + 1);
+  }
+  return {x0:b.x0 - margin, y0:b.y0 - margin, x1:b.x1 + margin, y1:b.y1 + margin};
+}
+function draw() {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(w, h);
+  frame(view, w, h);
+  renderer.render(scene, camera);
+}
+const PALETTES = {"poster":{"I":"#206E72","P":"#822D2F","L":"#3D4F49","N":"#5E362E","U":"#C42631","X":"#E46D36","Y":"#E6943B","Z":"#E8BF41","V":"#D13832","F":"#1290A0","T":"#AA2430","W":"#E04C32"},"sorbet":{"F":"#FF9AA2","I":"#FFB7B2","L":"#FFDAC1","N":"#FFF1B5","P":"#E2F0CB","T":"#B5EAD7","U":"#A8E6E2","V":"#AFD7F5","W":"#C7CEEA","X":"#E0BBE4","Y":"#F6C1DC","Z":"#F8E1C4"},"ocean":{"F":"#7FDBDA","I":"#49C6E5","L":"#9BE7FF","N":"#5AA9E6","P":"#B8F2E6","T":"#3FB8AF","U":"#8ECAE6","V":"#A9D6E5","W":"#6FA8DC","X":"#CDEFF2","Y":"#56CFE1","Z":"#BFD7FF"},"forest":{"F":"#C9D99A","I":"#A7C957","L":"#E9D8A6","N":"#8AB17D","P":"#D4A373","T":"#B5C99A","U":"#E6B89C","V":"#97A97C","W":"#CCD5AE","X":"#DDA15E","Y":"#A3C4A3","Z":"#F0E0BC"},"neon":{"F":"#FF5D8F","I":"#FF8A3D","L":"#FFD23F","N":"#C6F432","P":"#3DF58B","T":"#2EF2D0","U":"#31D2FF","V":"#6C9BFF","W":"#A77BFF","X":"#E36BFF","Y":"#FF66C4","Z":"#FF7A7A"},"pencil":{"F":"#F4F4F2","I":"#E3E3E0","L":"#D2D2CF","N":"#C2C2BF","P":"#EDEDEA","T":"#DADAD7","U":"#CACAC7","V":"#BABAB7","W":"#E8E8E5","X":"#D6D6D3","Y":"#C6C6C3","Z":"#B4B4B1"}};
+const tints = {};
+function tint(set, k, stamp) {               // a palette colour, darker for the letter stamps
+  const id = set + k + (stamp ? '-stamp' : '');
+  if (!tints[id]) {
+    const m = new THREE.MeshStandardMaterial({color:PALETTES[set][k], roughness:.95});
+    if (stamp) m.color.multiplyScalar(.65); else chalk(m);
+    tints[id] = m;
+  }
+  return tints[id];
+}
+function recolour(part, k) {                 // "original" keeps the colours from kit.glb
+  const set = $('colours').value;
+  if (set === 'original') return;
+  part.traverse(o => { if (o.isMesh && !o.material.map) o.material = tint(set, k, o.userData.stamp); });
+}
+function model(p) {
+  const group = new THREE.Group(), cells = cellsOf(p), head = headOf(cells), kit = templates[p.k];
+  for (const c of cells) {
+    const cube = kit.cube.clone(true);
+    cube.position.set(c[0] + .5, -(c[1] + .5), 0);
+    cube.traverse(o => { if (o.userData.stamp) o.visible = $('letters').checked; });
+    recolour(cube, p.k);
+    if (c === head) { const face = kit.face.clone(true); face.visible = $('faces').checked; cube.add(face); }
+    else { const letter = kit.letter.clone(true); letter.visible = $('letters').checked; letter.traverse(o => { if (o.isMesh) o.userData.stamp = true; }); recolour(letter, p.k); cube.add(letter); }
+    group.add(cube);
+  }
+  return group;
+}
+const tile = new THREE.BoxGeometry(.96, .96, .1), mat = new THREE.MeshStandardMaterial({color:'#d9d6e0', roughness:1});
+const previewGeometry = new THREE.PlaneGeometry(.9, .9);
+const previewMaterial = new THREE.MeshBasicMaterial({color:'#4b4466', transparent:true, opacity:.25, depthWrite:false});
+function buildBoard() {
+  board.clear();
+  if (!$('grid').checked) return;
+  for (let x = 0; x < fig.cols; x++) for (let y = 0; y < fig.rows; y++) {
+    const m = new THREE.Mesh(tile, mat);
+    m.position.set(x + .5, -(y + .5), -.56);
+    m.receiveShadow = true;
+    board.add(m);
+  }
+}
+function render() {                          // rebuild the scene from the data
+  pieces.clear();
+  preview.clear();
+  buildBoard();
+  for (const p of fig.pieces) {
+    const g = model(p), held = drag && drag.p === p;
+    g.position.set(p.x, -p.y, held ? 1.2 : p === sel ? .25 : 0);
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    pieces.add(g);
+  }
+  if (!drag) view = bounds(1.2);             // keep the camera still while dragging
+  if (drag && drag.moved) {
+    const spot = target(drag.p, drag.p.x, drag.p.y);
+    if (spot) for (const [x, y] of absolute(drag.p, spot.x, spot.y)) {
+      const m = new THREE.Mesh(previewGeometry, previewMaterial);
+      m.position.set(x + .5, -(y + .5), -.49);
+      preview.add(m);
+    }
+  }
+  $('stage').style.background = BG[$('bg').value] ?? 'repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0/24px 24px';
+  for (const id of ['bRot','bFlip','bDup','bDel']) $(id).disabled = !sel;
+  $('bUndo').disabled = !undo.length;
+  $('bRedo').disabled = !redo.length;
+  draw();
+}
+
+/* ---------- kit ---------- */
+function chalk(material) {                   // simple plaster mottle
+  material.roughness = .95;
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec3 vP;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
+    shader.fragmentShader = 'varying vec3 vP;\nfloat h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.94 + 0.1*h(floor(vP*40.0));');
+  };
+}
+function useKit(root) {
+  const next = {};
+  for (const k in SHAPES) {
+    const [cube, face, letter] = ['cube_', 'face_', 'letter_'].map(n => root.getObjectByName(n + k));
+    if (!cube || !face || !letter) throw new Error('this is not kit.glb (missing parts for ' + k + ')');
+    cube.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox();
+      const size = o.geometry.boundingBox.getSize(new THREE.Vector3());
+      o.userData.stamp = Math.max(size.x, size.y, size.z) < .6;   // small meshes are the letter stamps
+      if (!o.userData.stamp) chalk(o.material);
+    });
+    next[k] = {cube, face, letter};
+  }
+  Object.assign(templates, next);
+}
+function standIn() {                         // used until kit.glb is loaded
+  const box = new RoundedBoxGeometry(.96, .96, .96, 3, .15), dark = new THREE.MeshStandardMaterial({color:'#22222b'});
+  for (const k in SHAPES) {
+    const cube = new THREE.Mesh(box, new THREE.MeshStandardMaterial({color:COLORS[k]}));
+    chalk(cube.material);
+    const face = new THREE.Group();
+    for (const x of [-.2, .2]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(.08, 16, 10), dark); eye.position.set(x, .1, .5); face.add(eye); }
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.12, .025, 8, 20, Math.PI), dark);
+    mouth.position.set(0, -.14, .5);
+    mouth.rotation.z = Math.PI;
+    face.add(mouth);
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.font = '700 30px system-ui';
+    g.fillStyle = 'rgba(45,42,58,.4)';
+    g.fillText(k, 34, 54);
+    const letter = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true}));
+    letter.position.z = FRONT + .01;
+    templates[k] = {cube, face, letter};
+  }
+}
+function thumbnails() {
+  $('pool').textContent = '';
+  const shown = [pieces.visible, board.visible];
+  pieces.visible = board.visible = false;
+  preview.clear();
+  renderer.setPixelRatio(1);
+  renderer.setSize(160, 160, false);
+  for (const k in SHAPES) {
+    const p = {k, rot:0, flip:false, x:0, y:0}, g = model(p), [w, h] = sizeOf(p);
+    scene.add(g);
+    frame({x0:w / 2 - 2.7, x1:w / 2 + 2.7, y0:h / 2 - 2.7, y1:h / 2 + 2.7}, 160, 160);
+    renderer.render(scene, camera);
+    const img = new Image();
+    img.src = renderer.domElement.toDataURL();
+    img.alt = img.title = k;
+    img.draggable = false;
+    img.tabIndex = 0;
+    img.setAttribute('role', 'button');
+    img.setAttribute('aria-label', 'Add ' + k + ' piece');
+    img.onkeydown = e => {
+      if (!['Enter',' '].includes(e.key) || drag) return;
+      e.preventDefault();
+      const p = {k, rot:0, flip:false, x:0, y:0};
+      addAnywhere(p);
+      fig.pieces.push(p);
+      sel = p;
+      commit();
+    };
+    img.onpointerdown = e => { if (e.button === 0 && !drag) begin({k, rot:0, flip:false, x:0, y:0}, e, true); };
+    $('pool').append(img);
+    scene.remove(g);
+  }
+  [pieces.visible, board.visible] = shown;
+}
+
+/* ---------- history ---------- */
+// Save illustration choices separately from the cell placement format.
+function presentation() {
+  const settings = {colours:$('colours').value, bg:$('bg').value, faces:$('faces').checked, letters:$('letters').checked};
+  Object.assign(settings, {grid:$('grid').checked, tilt:$('tilt').checked, shape:$('shape').value, px:+$('px').value || 120});
+  return settings;
+}
+function restorePresentation(settings) {
+  if (!settings || typeof settings !== 'object') return;
+  if (settings.colours === 'original' || Object.hasOwn(PALETTES, settings.colours)) $('colours').value = settings.colours;
+  if (Object.hasOwn(BG, settings.bg)) $('bg').value = settings.bg;
+  for (const id of ['faces','letters']) if (typeof settings[id] === 'boolean') $(id).checked = settings[id];
+  for (const id of ['grid','tilt']) if (typeof settings[id] === 'boolean') $(id).checked = settings[id];
+  if (['fit','1','0.5625','1.7778'].includes(settings.shape)) $('shape').value = settings.shape;
+  if (Number.isFinite(settings.px)) $('px').value = Math.max(20,Math.min(300,settings.px));
+}
+let before = JSON.stringify(fig);
+const say = text => $('msg').textContent = text;
+function keep() {
+  try { localStorage.setItem('pentofigure3d', JSON.stringify({fig, name:$('name').value, presentation:presentation()})); } catch (e) {}
+}
+function commit() {
+  fall();
+  const now = JSON.stringify(fig);
+  if (now !== before) { undo.push(before); redo = []; before = now; }
+  keep();
+  render();
+}
+function step(from, to) {
+  if (!from.length || drag) return;
+  to.push(before);
+  before = from.pop();
+  fig = JSON.parse(before);
+  sel = null;
+  $('cols').value = fig.cols;
+  $('rows').value = fig.rows;
+  keep();
+  render();
+}
+
+/* ---------- input ---------- */
+function pointAt(e) {                        // pointer position in cells, on the front of the cubes
+  const r = renderer.domElement.getBoundingClientRect();
+  const origin = new THREE.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, 0).unproject(camera);
+  const ray = camera.getWorldDirection(new THREE.Vector3());
+  origin.addScaledVector(ray, (FRONT - origin.z) / ray.z);
+  return [origin.x, -origin.y];
+}
+const pick = ([x, y]) => [...fig.pieces].reverse().find(p => absolute(p).some(([a, b]) => x >= a && x < a + 1 && y >= b && y < b + 1));
+function begin(p, e, fresh) {
+  e.preventDefault();
+  document.activeElement?.blur();
+  const [x, y] = pointAt(e), [w, h] = sizeOf(p);
+  drag = {p, fresh, dx:fresh ? w / 2 : x - p.x, dy:fresh ? h / 2 : y - p.y, sx:e.clientX, sy:e.clientY, moved:false, from:{x:p.x, y:p.y}, id:e.pointerId};
+  if (!fresh) fig.pieces.splice(fig.pieces.indexOf(p), 1);
+  fig.pieces.push(p);
+  if (fresh) { p.x = -99; p.y = -99; }       // hidden until it is dragged
+  sel = p;
+  render();
+}
+function addAnywhere(p) {                    // first free place on the board, else below it
+  for (let y = 0; y < fig.rows; y++) for (let x = 0; x < fig.cols; x++) {
+    if ($('gravity').checked) { const s = landing(p, x, 0); if (s) { p.x = s.x; p.y = s.y; return; } }
+    else if (inGrid(p, x, y) && free(p, x, y)) { p.x = x; p.y = y; return; }
+  }
+  for (let y = fig.rows + 1; ; y++) for (let x = 0; x < Math.max(fig.cols, 5); x++) if (fine(p, x, y)) { p.x = x; p.y = y; return; }
+}
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || drag) return;
+  const p = pick(pointAt(e));
+  if (p) begin(p, e, false); else { sel = null; render(); }
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return;
+  drag.moved = true;
+  const [x, y] = pointAt(e);
+  drag.p.x = x - drag.dx;
+  drag.p.y = y - drag.dy;
+  render();
+});
+addEventListener('pointerup', e => {
+  if (!drag || e.pointerId !== drag.id || e.button !== 0) return;
+  const d = drag, p = d.p, r = $('stage').getBoundingClientRect();
+  const off = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  drag = null;
+  const remove = () => { fig.pieces.splice(fig.pieces.indexOf(p), 1); sel = null; };
+  if (!d.moved) { if (d.fresh) addAnywhere(p); else if (d.turned) Object.assign(p, target(p, p.x, p.y) ?? d.from); }
+  else if (off) remove();
+  else {
+    const spot = target(p, p.x, p.y);
+    if (spot) { p.x = spot.x; p.y = spot.y; }
+    else if (d.fresh || d.turned) { remove(); say('No room there, so the piece was not placed.'); }
+    else { p.x = d.from.x; p.y = d.from.y; say('No room there.'); }
+  }
+  commit();
+});
+addEventListener('pointercancel', () => { if (drag) { drag = null; fig = JSON.parse(before); sel = null; render(); } });
+function act(what) {
+  if (!sel) return;
+  if (what === 'rot' || what === 'flip') {
+    const old = {...sel}, [w, h] = sizeOf(sel);
+    if (what === 'rot') sel.rot = (sel.rot + 1) % 4;
+    else { sel.flip = !sel.flip; if (sel.rot % 2) sel.rot = (sel.rot + 2) % 4; }   // a left-right mirror on screen
+    const [w2, h2] = sizeOf(sel);
+    if (drag) { drag.turned = true; drag.dx = Math.min(drag.dx, w2 - .3); drag.dy = Math.min(drag.dy, h2 - .3); return render(); }
+    const spot = nearest(sel, sel.x + (w - w2) / 2, sel.y + (h - h2) / 2, 2.5);
+    if (!spot) { Object.assign(sel, old); return say('No room to turn that piece here.'); }
+    sel.x = spot.x;
+    sel.y = spot.y;
+  } else if (drag) return;
+  else if (what === 'del') { fig.pieces = fig.pieces.filter(q => q !== sel); sel = null; }
+  else if (what === 'dup') { const p = {...sel}; fig.pieces.push(p); addAnywhere(p); sel = p; }
+  commit();
+}
+renderer.domElement.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  if (drag) return act('rot');
+  const p = pick(pointAt(e));
+  if (p) { sel = p; act('rot'); }
+});
+addEventListener('keydown', e => {
+  const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (ctrl && k === 's') { e.preventDefault(); return savePicture(); }
+  if (['text','number'].includes(e.target.type)) return;
+  if (ctrl && k === 'z') { e.preventDefault(); return e.shiftKey ? step(redo, undo) : step(undo, redo); }
+  if (ctrl && k === 'y') { e.preventDefault(); return step(redo, undo); }
+  if (ctrl && k === 'd') { e.preventDefault(); return act('dup'); }
+  if (ctrl || e.altKey) return;
+  if (k === 'r') act('rot');
+  else if (k === 'f') act('flip');
+  else if (k === 'delete' || k === 'backspace') act('del');
+  else if (sel && !drag && k.startsWith('arrow')) {
+    e.preventDefault();
+    const [dx, dy] = {arrowleft:[-1,0], arrowright:[1,0], arrowup:[0,-1], arrowdown:[0,1]}[k];
+    if (fine(sel, sel.x + dx, sel.y + dy)) { sel.x += dx; sel.y += dy; commit(); }
+  }
+});
+for (const [id, what] of [['bRot','rot'], ['bFlip','flip'], ['bDup','dup'], ['bDel','del']]) $(id).onclick = () => act(what);
+$('bUndo').onclick = () => step(undo, redo);
+$('bRedo').onclick = () => step(redo, undo);
+$('bNew').onclick = () => { fig.pieces = []; sel = null; commit(); };
+for (const id of ['cols','rows']) $(id).onchange = () => {
+  const v = Math.round(+$(id).value);
+  if (v >= 1) fig[id] = Math.min(40, v);
+  $(id).value = fig[id];
+  commit();
+};
+$('gravity').onchange = commit;
+for (const id of ['faces','grid','tilt','bg']) $(id).onchange = () => { keep(); render(); };
+$('letters').onchange = $('colours').onchange = () => { keep(); thumbnails(); render(); };
+for (const id of ['shape','px']) $(id).onchange = keep;
+$('name').onchange = keep;
+new ResizeObserver(render).observe($('stage'));
+
+/* ---------- save and open ---------- */
+const fileName = () => $('name').value.trim().replace(/[\\/:*?"<>|]/g, '_') || 'figure';
+function picture() {
+  const chosen = sel, px = Math.min(300, Math.max(20, +$('px').value || 120));
+  sel = null;
+  render();
+  const b = bounds($('tilt').checked ? .8 : .3);
+  let w = b.x1 - b.x0, h = b.y1 - b.y0;
+  const shape = $('shape').value === 'fit' ? w / h : +$('shape').value;
+  if (w / h < shape) w = h * shape; else h = w / shape;
+  const scale = Math.min(px, 4096 / Math.max(w, h)), W = Math.round(w * scale), H = Math.round(h * scale);
+  const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  frame({x0:cx - w / 2, x1:cx + w / 2, y0:cy - h / 2, y1:cy + h / 2}, W, H);
+  const color = BG[$('bg').value];
+  renderer.setClearColor(color ?? '#000000', color ? 1 : 0);
+  renderer.render(scene, camera);
+  const blob = new Promise((ok, no) => renderer.domElement.toBlob(x => x ? ok(x) : no(new Error('Try a smaller cell size')), 'image/png'));
+  renderer.setClearColor('#000000', 0);
+  sel = chosen;
+  render();
+  return blob;
+}
+function data() {                            // same format as PentoFigure.html
+  const rows = Array.from({length:fig.rows}, () => Array(fig.cols).fill('.')), inside = [], outside = [];
+  for (const p of fig.pieces) {
+    const entry = {piece:p.k, rotation:p.rot * 90, flip:p.flip, row:p.y, col:p.x};
+    if (inGrid(p)) {
+      const cells = absolute(p).map(([x, y]) => [y, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      for (const [r, c] of cells) rows[r][c] = p.k;
+      inside.push({...entry, cells});
+    } else outside.push(entry);
+  }
+  const bg = ['none','dark'].includes($('bg').value) ? $('bg').value : 'white';
+  return JSON.stringify({format:'pento-figure', version:1, name:fileName(), image:fileName() + '.png', cols:fig.cols, rows:fig.rows,
+    grid:rows.map(r => r.join('')), pieces:inside, outside, options:{letters:$('letters').checked, outside:true, bg, px:60}, presentation:presentation()}, null, 1);
+}
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function write(name, body) {
+  const out = await (await dir.getFileHandle(name, {create:true})).createWritable();
+  await out.write(body);
+  await out.close();
+}
+async function savePicture() {
+  if (drag) return;
+  const name = fileName();
+  try {
+    const png = await picture();
+    if (!dir) { download(name + '.png', png); say('Downloaded ' + name + '.png'); return true; }
+    const taken = await dir.getFileHandle(name + '.png').then(() => true, () => false);
+    if (taken && !confirm(`"${name}" already exists. Overwrite it?`)) return;
+    await write(name + '.png', png);
+    await write(name + '.json', data());
+    say(`Saved ${name}.png and ${name}.json`);
+    await list();
+    return true;
+  } catch (e) { say('Could not save: ' + e.message); }
+}
+function open(text) {
+  const d = JSON.parse(text);
+  if (d.format !== 'pento-figure' || !Array.isArray(d.pieces) || (d.outside != null && !Array.isArray(d.outside))) throw new Error('not a PentoFigure file');
+  const size = n => Number.isInteger(n) && n >= 1 && n <= 40;
+  const loaded = [...d.pieces, ...(d.outside ?? [])].map(p => ({k:p.piece, rot:p.rotation / 90, flip:!!p.flip, x:Math.round(p.col), y:Math.round(p.row)}));
+  if (!size(d.cols) || !size(d.rows) || loaded.some(p => !SHAPES[p.k] || ![0,1,2,3].includes(p.rot) || !Number.isFinite(p.x) || !Number.isFinite(p.y))) throw new Error('the data is damaged');
+  fig = {cols:d.cols, rows:d.rows, pieces:loaded};
+  $('cols').value = fig.cols;
+  $('rows').value = fig.rows;
+  $('name').value = d.name || 'figure';
+  $('gravity').checked = false;              // show it exactly as saved
+  restorePresentation(d.presentation);
+  sel = null;
+  thumbnails();
+  commit();
+}
+async function list() {
+  const out = [];
+  for await (const [n, handle] of dir.entries()) {
+    if (!n.endsWith('.json')) continue;
+    const button = document.createElement('button'), img = new Image();
+    try { img.src = URL.createObjectURL(await (await dir.getFileHandle(n.slice(0, -5) + '.png')).getFile()); } catch (e) {}
+    img.alt = button.title = n.slice(0, -5);
+    button.append(img);
+    button.onclick = async () => { try { open(await (await handle.getFile()).text()); } catch (e) { say('Could not open: ' + e.message); } };
+    out.push(button);
+  }
+  $('list').replaceChildren(...out);
+}
+// save a picture, then count the name up: step_001, step_002 ...
+function nextName() {
+  const name = $('name').value.trim(), m = /^(.*?)(\d+)$/.exec(name);
+  $('name').value = m ? m[1] + String(+m[2] + 1).padStart(m[2].length, '0') : name + '_002';
+  keep();
+}
+$('bPng').onclick = savePicture;
+$('bStep').onclick = async () => { if (await savePicture()) nextName(); };
+$('bJson').onclick = () => download(fileName() + '.json', new Blob([data()], {type:'application/json'}));
+$('bOpen').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) try { open(await f.text()); } catch (err) { say('Could not open: ' + err.message); }
+};
+$('bDir').hidden = !window.showDirectoryPicker;
+$('bDir').onclick = async () => {
+  try { dir = await showDirectoryPicker({mode:'readwrite'}); await list(); say('Saving to ' + dir.name); }
+  catch (e) { if (e.name !== 'AbortError') say('Could not open the folder: ' + e.message); }
+};
+$('bKit').onclick = () => $('kitFile').click();
+$('kitFile').onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  try { useKit((await new GLTFLoader().parseAsync(await f.arrayBuffer(), '')).scene); thumbnails(); render(); say('Your characters are loaded.'); }
+  catch (err) { say('Could not load: ' + err.message); }
+};
+
+/* ---------- examples ---------- */
+function loadExample(name) {
+  if (drag) return;
+  const [cols, rows, list] = EXAMPLES[name];
+  fig = {cols, rows, pieces:list.map(([k, rot, flip, x, y]) => ({k, rot, flip:!!flip, x, y}))};
+  sel = null;
+  $('cols').value = cols;
+  $('rows').value = rows;
+  $('name').value = 'letter_' + name;
+  $('gravity').checked = false;              // keep the shape as drawn
+  $('grid').checked = false;
+  $('colours').value = 'poster';
+  thumbnails();
+  commit();
+  say(`A big ${name} made of small pieces. Undo restores your previous arrangement.`);
+}
+for (const [name, [cols, rows, list]] of Object.entries(EXAMPLES)) {
+  const button = document.createElement('button'), c = document.createElement('canvas');
+  c.width = c.height = 80;
+  c.style.width = c.style.height = '40px';
+  const g = c.getContext('2d'), size = 76 / Math.max(cols, rows);
+  for (const [k, rot, flip, x, y] of list) {
+    g.fillStyle = POSTER[k];
+    for (const [a, b] of cellsOf({k, rot, flip})) g.fillRect((80 - cols * size) / 2 + (x + a) * size, (80 - rows * size) / 2 + (y + b) * size, size + .5, size + .5);
+  }
+  button.title = 'Example ' + name;
+  button.setAttribute('aria-label', button.title);
+  button.append(c);
+  button.onclick = () => loadExample(name);
+  $('examples').append(button);
+}
+
+/* ---------- start ---------- */
+try {
+  const saved = JSON.parse(localStorage.getItem('pentofigure3d'));
+  if (saved?.fig?.pieces) { fig = saved.fig; $('name').value = saved.name || 'fig_001'; $('cols').value = fig.cols; $('rows').value = fig.rows; restorePresentation(saved.presentation); before = JSON.stringify(fig); }
+} catch (e) {}
+standIn();
+try { useKit((await new GLTFLoader().loadAsync('../../data/models/kit.glb')).scene); say('Gomasu kit loaded. Drag a piece onto the board.'); }
+catch (e) { say('Showing stand-in pieces. Press "Load kit.glb" to use your characters.'); }
+thumbnails();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>解のギャラリー｜五マスの人たち。</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+  <main class="shell puzzle-shell">
+    <header class="masthead">
+      <a class="wordmark" href="index.html">← 五マスの制作室。</a>
+      <nav aria-label="実験室">
+        <a href="models.html">← 12人の仲間</a>
+        <a href="puzzle.html" aria-current="page">解のギャラリー</a>
+      </nav>
+    </header>
+    <section class="intro">
+      <h1>何通りの並び方がある？</h1>
+      <p>同じ12人、違う並び方。6 × 10 の世界で、仲間たちの席替えを見てみよう。</p>
+    </section>
+    <section class="puzzle-exhibit">
+      <div class="solution-header">
+        <div><div class="eyebrow">SOLUTION</div><h2 id="solution-id">—</h2></div>
+        <p id="level" class="level">レベル —</p>
+      </div>
+      <div id="stage" class="puzzle-stage" aria-label="6×10の立体パズル">
+        <p id="status" class="stage-status" role="status">解答と3Dモデルを読み込んでいます…</p>
+      </div>
+      <div class="solution-controls">
+        <div class="controls">
+          <button id="prev" type="button" disabled>← 前の解</button>
+          <button id="play" type="button" aria-pressed="false" disabled>▶ 自動で見る</button>
+          <button id="next" type="button" disabled>次の解 →</button>
+          <button id="random" type="button" disabled>ランダム</button>
+          <button id="view" type="button" aria-pressed="false" disabled>正面から見る</button>
+        </div>
+        <div class="scrubber">
+          <input id="slider" type="range" min="1" max="1" value="1" aria-label="解の番号" disabled>
+          <label class="number-label">解 <input id="number" type="number" min="1" max="1" value="1" disabled><span id="total">/ —</span></label>
+        </div>
+        <p id="progress" class="hint" aria-live="polite"></p>
+      </div>
+    </section>
+    <footer><a href="models.html">← じっくり、一人ずつ会ってみる</a></footer>
+  </main>
+  <script type="module">
+    import('./puzzle.js').catch(error => {
+      console.error(error);
+      document.getElementById('status').hidden = false;
+      document.getElementById('status').textContent = '3D表示を開始できませんでした。WebGLとネット接続を確認してください。';
+    });
+  </script>
+</body>
+</html>
